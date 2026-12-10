@@ -1,0 +1,141 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum FrameMaterial {
+  ACETATE
+  TITANIUM
+  METAL
+  TR90
+  MIXED
+}
+
+enum FrameStyle {
+  AVIATOR
+  WAYFARER
+  ROUND
+  CAT_EYE
+  RECTANGULAR
+  CLUBMASTER
+  RIMLESS
+}
+
+enum Gender {
+  UNISEX
+  MEN
+  WOMEN
+  KIDS
+}
+
+enum FaceShape {
+  OVAL
+  ROUND
+  SQUARE
+  HEART
+  OBLONG
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  CANCELLED
+}
+
+enum LensOrderStatus {
+  FRAME_ONLY
+  WAITING_LENS
+  FITTING_PROCESS
+  READY_FOR_PICKUP
+  COMPLETED
+}
+
+model Frame {
+  id                    String        @id @default(cuid())
+  sku                   String        @unique
+  name                  String
+  slug                  String        @unique
+  description           String        @db.Text
+  brand                 String
+  price                 Decimal       @db.Decimal(10, 2)
+  stock                 Int           @default(0)
+  material              FrameMaterial
+  frameStyle            FrameStyle
+  gender                Gender        @default(UNISEX)
+  recommendedFaceShapes Json
+  colors                Json
+  thumbnailUrl          String
+  model3dUrl            String
+
+  // Default 3D Tripo3D Calibration Parameters
+  defaultScale          Float         @default(1.0)
+  offsetX               Float         @default(0.0)
+  offsetY               Float         @default(0.0)
+  offsetZ               Float         @default(0.0)
+  templeLength          Float         @default(1.0)
+
+  isActive              Boolean       @default(true)
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+
+  faceScanLogs          FaceScanLog[]
+  orderItems            OrderItem[]
+
+  @@index([frameStyle])
+  @@index([isActive])
+  @@index([frameStyle, isActive])
+}
+
+model FaceScanLog {
+  id                String    @id @default(cuid())
+  sessionId         String
+  detectedFaceShape FaceShape
+  confidenceScore   Float
+  faceMetrics       Json
+  triedFrameId      String?
+  triedFrame        Frame?    @relation(fields: [triedFrameId], references: [id], onDelete: SetNull)
+  createdAt         DateTime  @default(now())
+
+  @@index([sessionId])
+  @@index([detectedFaceShape])
+  @@index([triedFrameId])
+}
+
+model Order {
+  id               String          @id @default(cuid())
+  orderNumber      String          @unique
+  customerName     String
+  customerPhone    String
+  customerEmail    String
+  totalAmount      Decimal         @db.Decimal(12, 2)
+  paymentStatus    PaymentStatus   @default(PENDING)
+  lensOrderStatus  LensOrderStatus @default(WAITING_LENS)
+  prescriptionNote String?         @db.Text
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  items            OrderItem[]
+
+  @@index([orderNumber])
+  @@index([paymentStatus])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  frameId   String
+  frame     Frame   @relation(fields: [frameId], references: [id], onDelete: Restrict)
+  quantity  Int     @default(1)
+  unitPrice Decimal @db.Decimal(10, 2)
+  lensType  String
+
+  @@index([orderId])
+  @@index([frameId])
+}
