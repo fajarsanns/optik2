@@ -48,6 +48,28 @@ function getFrameRecommendationRank(frame, faceShapeEnum) {
   return 0;
 }
 
+const LEGACY_FRAME_ALIASES = {
+  "aether-panto": "OPT-PNT-001",
+  "lumina-square": "OPT-REC-002",
+  "halo-round": "OPT-RND-003",
+  "velvet-contour": "OPT-CAT-004",
+  "zenith-browline": "OPT-CLB-005",
+  "forma-hex": "OPT-GEO-006",
+  "aero-navigator": "OPT-AVT-007",
+  "pure-air-oval": "OPT-RML-008",
+};
+
+function matchesFrameIdentifier(frame, targetId) {
+  if (!frame || !targetId) return false;
+  const aliasSku = LEGACY_FRAME_ALIASES[targetId];
+  return (
+    frame.id === targetId ||
+    frame.slug === targetId ||
+    frame.sku === targetId ||
+    (aliasSku && frame.sku === aliasSku)
+  );
+}
+
 export default function SpatialTryOnStudio({
   frames: propFrames = [],
   initialFrameId,
@@ -65,7 +87,9 @@ export default function SpatialTryOnStudio({
     let cancelled = false;
     async function syncActiveFrames() {
       try {
-        const res = await fetch("/api/frames?isActive=true");
+        const res = await fetch("/api/frames?isActive=true", {
+          cache: "no-store",
+        });
         const json = await res.json();
         if (!cancelled && json?.success && Array.isArray(json.data) && json.data.length > 0) {
           setFetchedFrames(json.data);
@@ -205,7 +229,9 @@ export default function SpatialTryOnStudio({
       .map((entry) => entry.frame);
   }, [rawFrames, activeFaceShapeEnum]);
 
-  const resolvedFrameIdx = frames.findIndex((f) => f.id === selectedFrameId);
+  const resolvedFrameIdx = frames.findIndex((f) =>
+    matchesFrameIdentifier(f, selectedFrameId)
+  );
   const activeFrameIdx = resolvedFrameIdx >= 0 ? resolvedFrameIdx : 0;
   const activeFrame = frames[activeFrameIdx] || frames[0];
   const activeFrameRecommended =
@@ -246,7 +272,9 @@ export default function SpatialTryOnStudio({
 
   const initialIndex = Math.max(
     0,
-    frames.findIndex((f) => f.id === (initialFrameId || frames[0]?.id))
+    frames.findIndex((f) =>
+      matchesFrameIdentifier(f, initialFrameId || frames[0]?.id)
+    )
   );
 
   // Center the initial frame in the horizontal dial on mount

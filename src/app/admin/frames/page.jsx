@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -10,6 +10,7 @@ import {
   Glasses,
   ImagePlus,
   Loader2,
+  Pencil,
   Plus,
   ScanFace,
   SlidersHorizontal,
@@ -100,9 +101,170 @@ export default function AdminFramesPage() {
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [createdFrame, setCreatedFrame] = useState(null);
+  const [actionNotice, setActionNotice] = useState("");
+
+  // Database frame list + Edit/Delete state
+  const [framesList, setFramesList] = useState([]);
+  const [loadingList, setLoadingList] = useState(true);
+  const [editingFrame, setEditingFrame] = useState(null);
+  const [deletingId, setDeletingId] = useState("");
 
   const glbInputRef = useRef(null);
   const thumbInputRef = useRef(null);
+
+  const startEditFrame = useCallback((frame) => {
+    if (!frame) return;
+    setEditingFrame(frame);
+    setCreatedFrame(null);
+    setErrorMessage("");
+    setActionNotice("");
+    setForm({
+      name: frame.name || "",
+      sku: frame.sku || "",
+      brand: frame.brand || frame.series || "Aether Studio",
+      price: String(frame.price ?? 0),
+      stock: String(frame.stock ?? 0),
+      material: frame.materialEnum || "ACETATE",
+      frameStyle: frame.frameStyle || "WAYFARER",
+      gender: frame.gender || "UNISEX",
+      description: frame.description || "",
+      defaultScale: String(frame.defaultScale ?? 1.0),
+      offsetX: String(frame.offsetX ?? 0.0),
+      offsetY: String(frame.offsetY ?? 0.0),
+      offsetZ: String(frame.offsetZ ?? 0.0),
+      templeLength: String(frame.templeLength ?? 1.0),
+    });
+
+    const rawShapes =
+      Array.isArray(frame.recommendedFaceShapes) &&
+      frame.recommendedFaceShapes.length > 0
+        ? frame.recommendedFaceShapes.map((s) => String(s).toUpperCase())
+        : ["OVAL"];
+    setSelectedShapes(rawShapes);
+
+    if (Array.isArray(frame.colors) && frame.colors.length > 0) {
+      setColors(frame.colors);
+    }
+
+    setModelFile(null);
+    setThumbnailFile(null);
+    setThumbnailPreview("");
+    setShowCalibration(true);
+
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, []);
+
+  const cancelEditFrame = useCallback(() => {
+    setEditingFrame(null);
+    setForm({
+      name: "",
+      sku: "",
+      brand: "Aether Studio",
+      price: "650000",
+      stock: "20",
+      material: "ACETATE",
+      frameStyle: "WAYFARER",
+      gender: "UNISEX",
+      description: "",
+      defaultScale: "1.0",
+      offsetX: "0.0",
+      offsetY: "0.0",
+      offsetZ: "0.0",
+      templeLength: "1.0",
+    });
+    setSelectedShapes(["OVAL"]);
+    setModelFile(null);
+    setThumbnailFile(null);
+    setThumbnailPreview("");
+    setErrorMessage("");
+  }, []);
+
+  const fetchFramesList = useCallback(async (autoEditId = null) => {
+    setLoadingList(true);
+    try {
+      const res = await fetch("/api/frames", { cache: "no-store" });
+      const json = await res.json();
+      if (json?.success && Array.isArray(json.data)) {
+        setFramesList(json.data);
+        if (autoEditId) {
+          const legacySkuMap = {
+            "aether-panto": "OPT-PNT-001",
+            "lumina-square": "OPT-REC-002",
+            "halo-round": "OPT-RND-003",
+            "velvet-contour": "OPT-CAT-004",
+            "zenith-browline": "OPT-CLB-005",
+            "forma-hex": "OPT-GEO-006",
+            "aero-navigator": "OPT-AVT-007",
+            "pure-air-oval": "OPT-RML-008",
+          };
+          const mappedSku = legacySkuMap[autoEditId];
+          const matched = json.data.find(
+            (f) =>
+              f.id === autoEditId ||
+              f.slug === autoEditId ||
+              f.sku === autoEditId ||
+              (mappedSku && f.sku === mappedSku)
+          );
+          if (matched) {
+            startEditFrame(matched);
+          }
+        }
+      }
+    } catch {
+      // Keep current list on network error
+    } finally {
+      setLoadingList(false);
+    }
+  }, [startEditFrame]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const editParam =
+      typeof window !== "undefined"
+        ? new URLSearchParams(window.location.search).get("edit")
+        : null;
+    Promise.resolve().then(() => {
+      if (!cancelled) {
+        fetchFramesList(editParam);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [fetchFramesList]);
+
+  const handleDeleteFrame = async (frame) => {
+    if (!frame?.id || deletingId) return;
+    const confirmed = window.confirm("Yakin ingin menghapus frame ini?");
+    if (!confirmed) return;
+
+    setDeletingId(frame.id);
+    setErrorMessage("");
+    setActionNotice("");
+    try {
+      const res = await fetch(`/api/frames/${encodeURIComponent(frame.id)}`, {
+        method: "DELETE",
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.error || "Gagal menghapus frame.");
+      }
+
+      if (editingFrame?.id === frame.id) {
+        cancelEditFrame();
+      }
+      setActionNotice(
+        json.message || `Frame "${frame.name}" berhasil dihapus dari katalog.`
+      );
+      await fetchFramesList();
+    } catch (err) {
+      setErrorMessage(err?.message || "Gagal menghapus frame.");
+    } finally {
+      setDeletingId("");
+    }
+  };
 
   const handleFieldChange = (key, value) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -189,13 +351,14 @@ export default function AdminFramesPage() {
 
     setErrorMessage("");
     setCreatedFrame(null);
+    setActionNotice("");
 
     if (!form.name.trim() || !form.sku.trim() || !form.brand.trim()) {
       setErrorMessage("Nama Frame, SKU, dan Brand wajib diisi.");
       return;
     }
 
-    if (!modelFile) {
+    if (!editingFrame && !modelFile) {
       setErrorMessage("Silakan unggah file model 3D (.glb) terlebih dahulu.");
       return;
     }
@@ -219,23 +382,37 @@ export default function AdminFramesPage() {
       payload.append("offsetY", form.offsetY || "0.0");
       payload.append("offsetZ", form.offsetZ || "0.0");
       payload.append("templeLength", form.templeLength || "1.0");
-      payload.append("model3dFile", modelFile);
+      if (modelFile) {
+        payload.append("model3dFile", modelFile);
+      }
       if (thumbnailFile) {
         payload.append("thumbnailFile", thumbnailFile);
       }
 
-      const res = await fetch("/api/frames", {
-        method: "POST",
+      const isEdit = Boolean(editingFrame?.id);
+      const endpoint = isEdit
+        ? `/api/frames/${encodeURIComponent(editingFrame.id)}`
+        : "/api/frames";
+      const res = await fetch(endpoint, {
+        method: isEdit ? "PUT" : "POST",
         body: payload,
       });
       const json = await res.json();
 
       if (!res.ok || !json.success) {
-        throw new Error(json.error || "Gagal menyimpan frame baru.");
+        throw new Error(
+          json.error ||
+            (isEdit ? "Gagal menyimpan perubahan frame." : "Gagal menyimpan frame baru.")
+        );
       }
 
       setCreatedFrame(json.data);
-      // Reset core fields for next entry while keeping brand/style convenience
+      setActionNotice(
+        isEdit
+          ? `Perubahan pada "${json.data.name}" berhasil disimpan.`
+          : `Frame baru "${json.data.name}" berhasil dipublikasikan.`
+      );
+      setEditingFrame(null);
       setForm((prev) => ({
         ...prev,
         name: "",
@@ -248,6 +425,7 @@ export default function AdminFramesPage() {
         URL.revokeObjectURL(thumbnailPreview);
         setThumbnailPreview("");
       }
+      await fetchFramesList();
     } catch (err) {
       setErrorMessage(err?.message || "Terjadi kesalahan saat mengunggah frame.");
     } finally {
@@ -289,17 +467,51 @@ export default function AdminFramesPage() {
 
       <main className="mx-auto mt-8 max-w-5xl px-4 sm:px-6">
         {/* Editorial Heading */}
-        <div className="mb-8">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0071E3]">
-            CATALOG & 3D ASSET PIPELINE
-          </p>
-          <h1 className="mt-1.5 text-3xl sm:text-4xl font-semibold tracking-tight text-[#1D1D1F]">
-            Tambah Frame Kacamata Baru
-          </h1>
-          <p className="mt-2 max-w-2xl text-[14px] text-[#6E6E73]">
-            Unggah model 3D <code className="rounded bg-black/[0.06] px-1.5 py-0.5 text-[12px] font-medium text-[#1D1D1F]">.glb</code> dari Tripo3D atau Meshy beserta detail produk untuk langsung dipublikasikan ke katalog MySQL dan Virtual Try-On.
-          </p>
+        <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0071E3]">
+              CATALOG & 3D ASSET PIPELINE
+            </p>
+            <h1 className="mt-1.5 text-3xl sm:text-4xl font-semibold tracking-tight text-[#1D1D1F]">
+              {editingFrame ? `Edit Frame: ${editingFrame.name}` : "Tambah & Kelola Frame 3D"}
+            </h1>
+            <p className="mt-2 max-w-2xl text-[14px] text-[#6E6E73]">
+              {editingFrame
+                ? "Perbarui detail frame, kalibrasi 3D, atau unggah file .glb baru untuk menggantikan model lama."
+                : "Unggah model 3D .glb dari Tripo3D atau Meshy beserta detail produk, atau pilih frame di bawah untuk diedit."}
+            </p>
+          </div>
+          {editingFrame && (
+            <button
+              type="button"
+              onClick={cancelEditFrame}
+              className="self-start rounded-full bg-white px-4 py-2 text-[13px] font-medium text-[#1D1D1F] shadow-sm ring-1 ring-black/10 hover:bg-black/[0.04]"
+            >
+              Batal Edit • Mode Tambah Baru
+            </button>
+          )}
         </div>
+
+        {/* Action Toast */}
+        <AnimatePresence>
+          {actionNotice && !createdFrame && (
+            <motion.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              className="mb-6 flex items-center justify-between gap-3 rounded-2xl bg-emerald-50 px-4 py-3 text-[13px] font-medium text-emerald-700 ring-1 ring-emerald-200"
+            >
+              <span>{actionNotice}</span>
+              <button
+                type="button"
+                onClick={() => setActionNotice("")}
+                className="rounded-full p-1 hover:bg-emerald-100"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Success Notification Card */}
         <AnimatePresence>
@@ -796,13 +1008,111 @@ export default function AdminFramesPage() {
                 ) : (
                   <>
                     <UploadCloud className="h-4 w-4 text-[#38BDF8]" />
-                    <span>Simpan & Publikasikan Frame</span>
+                    <span>
+                      {editingFrame ? "Simpan Perubahan" : "Simpan & Publikasikan Frame"}
+                    </span>
                   </>
                 )}
               </motion.button>
+
+              {editingFrame && !modelFile && (
+                <p className="mt-2.5 text-center text-[11px] text-[#6E6E73]">
+                  Model 3D saat ini:{" "}
+                  <span className="font-semibold text-[#1D1D1F]">
+                    {(editingFrame.model3dUrl || editingFrame.modelUrl || "").split("/").pop()}
+                  </span>{" "}
+                  (biarkan kosong jika tidak ingin mengganti)
+                </p>
+              )}
             </div>
           </div>
         </form>
+
+        {/* Database Frames Management List */}
+        <section className="mt-10 rounded-[24px] bg-white p-6 shadow-[0_8px_32px_rgba(0,0,0,0.05)] ring-1 ring-black/[0.04]">
+          <div className="flex items-center justify-between gap-3 border-b border-black/[0.06] pb-4">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0071E3]">
+                INVENTARIS DATABASE MYSQL
+              </p>
+              <h2 className="mt-0.5 text-[18px] font-semibold tracking-tight text-[#1D1D1F]">
+                Daftar Seluruh Frame ({framesList.length})
+              </h2>
+            </div>
+          </div>
+
+          {loadingList ? (
+            <div className="flex items-center justify-center py-10 text-[13px] text-[#6E6E73]">
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              Memuat daftar frame...
+            </div>
+          ) : framesList.length === 0 ? (
+            <p className="py-10 text-center text-[13px] text-[#6E6E73]">
+              Belum ada frame di database. Silakan tambahkan frame baru melalui form di atas.
+            </p>
+          ) : (
+            <div className="mt-4 divide-y divide-black/[0.05]">
+              {framesList.map((item) => {
+                const glbName =
+                  (item.model3dUrl || item.modelUrl || "").split("/").pop() ||
+                  "Belum ada .glb";
+                const isBeingEdited = editingFrame?.id === item.id;
+                return (
+                  <div
+                    key={item.id || item.sku}
+                    className={cn(
+                      "flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-3.5 px-3 rounded-2xl transition-colors",
+                      isBeingEdited ? "bg-[#0071E3]/[0.06]" : "hover:bg-[#F5F5F7]/70"
+                    )}
+                  >
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-[14px] font-semibold text-[#1D1D1F]">
+                          {item.name}
+                        </span>
+                        <span className="rounded-full bg-[#F5F5F7] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#6E6E73] ring-1 ring-black/[0.05]">
+                          {item.sku}
+                        </span>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#0071E3]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#0071E3]">
+                          <Box className="h-3 w-3" />
+                          <span className="truncate max-w-[220px]">{glbName}</span>
+                        </span>
+                      </div>
+                      <p className="mt-1 text-[12px] text-[#6E6E73] tabular-nums">
+                        {item.brand || item.series} • {formatRupiah(item.price)} • Stok:{" "}
+                        {item.stock ?? 0} • {item.frameStyle || item.shapeStyle}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => startEditFrame(item)}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F5F7] px-3.5 py-1.5 text-[12px] font-semibold text-[#1D1D1F] ring-1 ring-black/[0.06] hover:bg-[#1D1D1F] hover:text-white transition-colors"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                        <span>Edit</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={deletingId === item.id}
+                        onClick={() => handleDeleteFrame(item)}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-3.5 py-1.5 text-[12px] font-semibold text-red-600 ring-1 ring-red-200/70 hover:bg-red-600 hover:text-white transition-colors disabled:opacity-60"
+                      >
+                        {deletingId === item.id ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Trash2 className="h-3.5 w-3.5" />
+                        )}
+                        <span>Hapus</span>
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
       </main>
     </div>
   );

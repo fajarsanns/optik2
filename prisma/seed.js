@@ -49,7 +49,7 @@ const SEED_FRAMES = [
       { id: "crystal-smoke", name: "Smoke Quartz", hex: "#767A82", rimHex: "#8C9099", bridgeHex: "#8C9099" },
     ],
     thumbnailUrl: "/thumbnails/lumina-square.png",
-    model3dUrl: "/models/aviator-black.glb",
+    model3dUrl: "/models/meshy_ai_luminas_sclupt_20261213_texture.glb",
     defaultScale: 1.02,
     offsetX: 0.0,
     offsetY: 0.01,
@@ -209,7 +209,7 @@ const SEED_FRAMES = [
       { id: "charcoal", name: "Obsidian Pin", hex: "#2C2C2E", rimHex: "#3A3A3C", bridgeHex: "#636366" },
     ],
     thumbnailUrl: "/thumbnails/pure-air-oval.png",
-    model3dUrl: "/models/aviator-black.glb",
+    model3dUrl: "/models/meshy_ai_pure_air_rimless_20261213_texture.glb",
     defaultScale: 0.98,
     offsetX: 0.0,
     offsetY: 0.0,
@@ -223,9 +223,17 @@ async function main() {
   console.log("Seeding 8 optical frames into MySQL...");
 
   for (const frame of SEED_FRAMES) {
+    const existing = await prisma.frame.findUnique({ where: { sku: frame.sku } });
+    const preserveCustomGlb =
+      existing?.model3dUrl &&
+      existing.model3dUrl !== "/models/aviator-black.glb" &&
+      frame.model3dUrl === "/models/aviator-black.glb";
+
     await prisma.frame.upsert({
       where: { sku: frame.sku },
-      update: frame,
+      update: preserveCustomGlb
+        ? { ...frame, model3dUrl: existing.model3dUrl, thumbnailUrl: existing.thumbnailUrl }
+        : frame,
       create: frame,
     });
   }

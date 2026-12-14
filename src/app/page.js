@@ -6,13 +6,9 @@ import {
   ArrowUpRight,
   Compass,
   Database,
-  Loader2,
   Ruler,
   ScanFace,
-  Send,
   ShieldCheck,
-  ShoppingBag,
-  Trash2,
   X,
 } from "lucide-react";
 import FloatingNavbar from "@/components/layout/FloatingNavbar";
@@ -20,10 +16,9 @@ import EditorialHero from "@/components/home/EditorialHero";
 import SegmentedFilter from "@/components/catalog/SegmentedFilter";
 import FrameCard from "@/components/catalog/FrameCard";
 import SpatialTryOnStudio from "@/components/try-on/SpatialTryOnStudio";
-import EyewearRenderer from "@/components/ui/EyewearRenderer";
-import { LENS_OPTIONS, MOCK_FRAMES } from "@/lib/mock-frames";
+import { MOCK_FRAMES } from "@/lib/mock-frames";
 import { warmupFaceMeshDetector } from "@/hooks/useFacePose3D";
-import { formatRupiah, SPRING_TRANSITION } from "@/lib/utils";
+import { SPRING_TRANSITION } from "@/lib/utils";
 
 const FACE_GUIDE_CARDS = [
   {
@@ -67,20 +62,6 @@ export default function HomePage() {
   );
   const [selectedTryOnColorIdx, setSelectedTryOnColorIdx] = useState(0);
 
-  // Shopping Bag Drawer & Cart Checkout state
-  const [cartOpen, setCartOpen] = useState(false);
-  const [cartItems, setCartItems] = useState([]);
-  const [showCartCheckout, setShowCartCheckout] = useState(false);
-  const [cartOrderForm, setCartOrderForm] = useState({
-    customerName: "",
-    customerPhone: "",
-    customerEmail: "",
-    prescriptionNote: "",
-  });
-  const [cartSubmitting, setCartSubmitting] = useState(false);
-  const [cartOrderSuccess, setCartOrderSuccess] = useState(null);
-  const [cartOrderError, setCartOrderError] = useState("");
-
   // Section refs for smooth scroll navigation
   const katalogRef = useRef(null);
   const scanAiRef = useRef(null);
@@ -91,7 +72,7 @@ export default function HomePage() {
     let cancelled = false;
     async function loadFrames() {
       try {
-        const res = await fetch("/api/frames");
+        const res = await fetch("/api/frames", { cache: "no-store" });
         const json = await res.json();
         if (!cancelled && Array.isArray(json.data) && json.data.length > 0) {
           setCatalogFrames(json.data);
@@ -123,12 +104,22 @@ export default function HomePage() {
       }
     }
     loadFrames();
+    const handleVisibilityRefresh = () => {
+      if (document.visibilityState === "visible") {
+        loadFrames();
+      }
+    };
+    window.addEventListener("focus", loadFrames);
+    document.addEventListener("visibilitychange", handleVisibilityRefresh);
+
     // Silently warm up TensorFlow FaceMesh + WebGL shaders in the background
     const warmupTimer = setTimeout(() => {
       warmupFaceMeshDetector().catch(() => {});
     }, 600);
     return () => {
       cancelled = true;
+      window.removeEventListener("focus", loadFrames);
+      document.removeEventListener("visibilitychange", handleVisibilityRefresh);
       clearTimeout(warmupTimer);
     };
   }, []);
@@ -172,91 +163,25 @@ export default function HomePage() {
     setTryOnModalOpen(true);
   };
 
-  const handleAddToCart = (
-    frame,
-    color = frame.colors[0],
-    lens = LENS_OPTIONS[0],
-    unitPrice = frame.price
-  ) => {
-    const key = `${frame.id}-${color.id}-${lens.id}`;
-    setCartItems((prev) => {
-      const existing = prev.find((item) => item.key === key);
-      if (existing) {
-        return prev.map((item) =>
-          item.key === key ? { ...item, qty: item.qty + 1 } : item
-        );
-      }
-      return [
-        ...prev,
-        {
-          key,
-          frame,
-          color,
-          lens,
-          unitPrice,
-          qty: 1,
-        },
-      ];
-    });
-  };
-
-  const handleRemoveCartItem = (key) => {
-    setCartItems((prev) => prev.filter((item) => item.key !== key));
-  };
-
-  const totalCartCount = cartItems.reduce((acc, item) => acc + item.qty, 0);
-  const totalCartAmount = cartItems.reduce(
-    (acc, item) => acc + item.unitPrice * item.qty,
-    0
-  );
-
-  const handleCartCheckoutSubmit = async (e) => {
-    e.preventDefault();
-    if (cartItems.length === 0 || cartSubmitting) return;
-    setCartSubmitting(true);
-    setCartOrderError("");
-    setCartOrderSuccess(null);
+  const handleDeleteFrame = useCallback(async (frame) => {
+    if (!frame?.id) return;
+    if (!window.confirm("Yakin ingin menghapus frame ini?")) return;
 
     try {
-      const res = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          customerName: cartOrderForm.customerName,
-          customerPhone: cartOrderForm.customerPhone,
-          customerEmail: cartOrderForm.customerEmail,
-          prescriptionNote: cartOrderForm.prescriptionNote,
-          items: cartItems.map((item) => ({
-            frameId: item.frame.id,
-            sku: item.frame.sku,
-            slug: item.frame.slug,
-            name: item.frame.name,
-            quantity: item.qty,
-            unitPrice: item.unitPrice,
-            lensType: item.lens.name,
-          })),
-        }),
+      const res = await fetch(`/api/frames/${encodeURIComponent(frame.id)}`, {
+        method: "DELETE",
       });
       const json = await res.json();
-      if (res.ok && json.success) {
-        setCartOrderSuccess(json.data);
-        setCartItems([]);
-        setShowCartCheckout(false);
-        setCartOrderForm({
-          customerName: "",
-          customerPhone: "",
-          customerEmail: "",
-          prescriptionNote: "",
-        });
-      } else {
-        setCartOrderError(json.message || "Gagal memproses pesanan.");
+      if (!res.ok || !json.success) {
+        window.alert(json.error || "Gagal menghapus frame.");
+        return;
       }
+
+      setCatalogFrames((prev) => prev.filter((f) => f.id !== frame.id));
     } catch {
-      setCartOrderError("Tidak dapat menghubungi endpoint pemesanan.");
-    } finally {
-      setCartSubmitting(false);
+      window.alert("Tidak dapat menghubungi server untuk menghapus frame.");
     }
-  };
+  }, []);
 
   return (
     <div className="studio-canvas min-h-screen flex flex-col">
@@ -265,8 +190,6 @@ export default function HomePage() {
         activeTab={activeNavTab}
         onTabChange={handleNavChange}
         onOpenTryOn={() => setTryOnModalOpen(true)}
-        cartCount={totalCartCount}
-        onOpenCart={() => setCartOpen(true)}
       />
 
       <main className="flex-1">
@@ -324,9 +247,7 @@ export default function HomePage() {
                   key={frame.id}
                   frame={frame}
                   onTryOn={(f, colorIdx) => handleOpenTryOnWithFrame(f, colorIdx)}
-                  onQuickAdd={(f, activeColor) =>
-                    handleAddToCart(f, activeColor, LENS_OPTIONS[0], f.price)
-                  }
+                  onDelete={handleDeleteFrame}
                 />
               ))}
             </AnimatePresence>
@@ -371,7 +292,6 @@ export default function HomePage() {
               frames={catalogFrames}
               initialFrameId={selectedTryOnFrameId}
               initialColorIdx={selectedTryOnColorIdx}
-              onAddToCart={handleAddToCart}
               onFrameCalibrationSaved={handleFrameCalibrationSaved}
               isModal={false}
             />
@@ -499,243 +419,11 @@ export default function HomePage() {
                 frames={catalogFrames}
                 initialFrameId={selectedTryOnFrameId}
                 initialColorIdx={selectedTryOnColorIdx}
-                onAddToCart={handleAddToCart}
                 onFrameCalibrationSaved={handleFrameCalibrationSaved}
                 isModal={true}
                 onClose={() => setTryOnModalOpen(false)}
               />
             </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* FROSTED SHOPPING BAG SHEET */}
-      <AnimatePresence>
-        {cartOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex justify-end bg-black/35 backdrop-blur-sm"
-            onClick={() => setCartOpen(false)}
-          >
-            <motion.aside
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={SPRING_TRANSITION}
-              onClick={(e) => e.stopPropagation()}
-              aria-label="Tas Belanja"
-              className="flex h-full w-full max-w-md flex-col bg-white/88 p-6 backdrop-blur-2xl backdrop-saturate-150 border-l border-white/50 shadow-2xl"
-            >
-              <div className="flex items-center justify-between pb-4 border-b border-black/[0.07]">
-                <div className="flex items-center gap-2">
-                  <ShoppingBag className="h-5 w-5 text-[#1D1D1F]" />
-                  <h3 className="text-[18px] font-semibold tracking-tight text-[#1D1D1F]">
-                    Tas Optik Anda
-                  </h3>
-                  <span className="rounded-full bg-[#1D1D1F] px-2 py-0.5 text-[11px] font-semibold text-white tabular-nums">
-                    {totalCartCount}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setCartOpen(false)}
-                  aria-label="Tutup Tas"
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-black/[0.05] text-[#1D1D1F] hover:bg-black/[0.1]"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-
-              {cartOrderSuccess && (
-                <div className="mt-4 rounded-2xl bg-[#0D9488]/12 p-4 text-[12px] text-[#0D9488]">
-                  <p className="font-semibold">
-                    Pesanan Tercatat: {cartOrderSuccess.orderNumber}
-                  </p>
-                  <p className="mt-0.5 text-[#1D1D1F]">
-                    Status Lensa: {cartOrderSuccess.lensOrderStatus} • Total{" "}
-                    {formatRupiah(cartOrderSuccess.totalAmount)}
-                  </p>
-                </div>
-              )}
-
-              {cartItems.length === 0 ? (
-                <div className="flex flex-1 flex-col items-center justify-center text-center px-6">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#F5F5F7] text-[#86868B]">
-                    <ShoppingBag className="h-6 w-6 stroke-[1.6]" />
-                  </div>
-                  <p className="mt-4 text-[15px] font-semibold text-[#1D1D1F]">
-                    Tas Anda masih kosong
-                  </p>
-                  <p className="mt-1 text-[13px] text-[#6E6E73]">
-                    Pilih bingkai dari katalog atau sesuaikan lensa langsung di Studio 3D Virtual Try-On.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setCartOpen(false);
-                      setTryOnModalOpen(true);
-                    }}
-                    className="mt-5 rounded-full bg-[#1D1D1F] px-5 py-2.5 text-[13px] font-medium text-white"
-                  >
-                    Coba 3D Try-On
-                  </button>
-                </div>
-              ) : (
-                <>
-                  <div className="mt-4 flex-1 space-y-3 overflow-y-auto pr-1">
-                    {cartItems.map((item) => (
-                      <div
-                        key={item.key}
-                        className="flex items-center justify-between gap-3 rounded-[20px] bg-[#F5F5F7] p-3.5 ring-1 ring-black/[0.04]"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className="flex h-12 w-16 shrink-0 items-center justify-center rounded-xl bg-white p-1.5">
-                            <EyewearRenderer
-                              shapeStyle={item.frame.shapeStyle}
-                              color={item.color}
-                              showShadow={false}
-                              className="w-full h-auto"
-                            />
-                          </div>
-                          <div className="min-w-0">
-                            <p className="truncate text-[14px] font-semibold text-[#1D1D1F]">
-                              {item.frame.name}
-                            </p>
-                            <p className="text-[12px] text-[#6E6E73]">
-                              {item.color.name} • {item.lens.name}
-                            </p>
-                            <p className="mt-0.5 text-[13px] font-semibold text-[#1D1D1F] tabular-nums">
-                              {item.qty} × {formatRupiah(item.unitPrice)}
-                            </p>
-                          </div>
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveCartItem(item.key)}
-                          aria-label={`Hapus ${item.frame.name}`}
-                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#86868B] hover:bg-black/[0.06] hover:text-[#1D1D1F]"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="mt-4 border-t border-black/[0.08] pt-4 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[13px] text-[#6E6E73]">
-                        Total Pembayaran
-                      </span>
-                      <span className="text-[18px] font-semibold text-[#1D1D1F] tabular-nums">
-                        {formatRupiah(totalCartAmount)}
-                      </span>
-                    </div>
-
-                    {showCartCheckout ? (
-                      <form
-                        onSubmit={handleCartCheckoutSubmit}
-                        className="space-y-2.5 pt-1"
-                      >
-                        <input
-                          type="text"
-                          required
-                          placeholder="Nama Lengkap"
-                          value={cartOrderForm.customerName}
-                          onChange={(e) =>
-                            setCartOrderForm((f) => ({
-                              ...f,
-                              customerName: e.target.value,
-                            }))
-                          }
-                          className="w-full rounded-xl bg-[#F5F5F7] px-3 py-2 text-[13px] text-[#1D1D1F] ring-1 ring-black/[0.06] focus:outline-none focus:ring-2 focus:ring-[#0071E3]"
-                        />
-                        <div className="grid grid-cols-2 gap-2">
-                          <input
-                            type="tel"
-                            required
-                            placeholder="No. WhatsApp"
-                            value={cartOrderForm.customerPhone}
-                            onChange={(e) =>
-                              setCartOrderForm((f) => ({
-                                ...f,
-                                customerPhone: e.target.value,
-                              }))
-                            }
-                            className="w-full rounded-xl bg-[#F5F5F7] px-3 py-2 text-[13px] text-[#1D1D1F] ring-1 ring-black/[0.06] focus:outline-none focus:ring-2 focus:ring-[#0071E3]"
-                          />
-                          <input
-                            type="email"
-                            required
-                            placeholder="Email"
-                            value={cartOrderForm.customerEmail}
-                            onChange={(e) =>
-                              setCartOrderForm((f) => ({
-                                ...f,
-                                customerEmail: e.target.value,
-                              }))
-                            }
-                            className="w-full rounded-xl bg-[#F5F5F7] px-3 py-2 text-[13px] text-[#1D1D1F] ring-1 ring-black/[0.06] focus:outline-none focus:ring-2 focus:ring-[#0071E3]"
-                          />
-                        </div>
-                        <textarea
-                          rows={2}
-                          placeholder="Catatan Resep Minus / Silinder (Opsional)"
-                          value={cartOrderForm.prescriptionNote}
-                          onChange={(e) =>
-                            setCartOrderForm((f) => ({
-                              ...f,
-                              prescriptionNote: e.target.value,
-                            }))
-                          }
-                          className="w-full resize-none rounded-xl bg-[#F5F5F7] px-3 py-2 text-[13px] text-[#1D1D1F] ring-1 ring-black/[0.06] focus:outline-none focus:ring-2 focus:ring-[#0071E3]"
-                        />
-                        {cartOrderError && (
-                          <p className="rounded-xl bg-amber-500/15 px-3 py-2 text-[12px] font-medium text-amber-800">
-                            {cartOrderError}
-                          </p>
-                        )}
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setShowCartCheckout(false)}
-                            className="rounded-full bg-[#F5F5F7] px-4 py-3 text-[13px] font-semibold text-[#6E6E73]"
-                          >
-                            Batal
-                          </button>
-                          <button
-                            type="submit"
-                            disabled={cartSubmitting}
-                            className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#1D1D1F] py-3 text-[13px] font-semibold text-white hover:bg-[#2C2C2E] disabled:opacity-60"
-                          >
-                            {cartSubmitting ? (
-                              <Loader2 className="h-4 w-4 animate-spin" />
-                            ) : (
-                              <Send className="h-4 w-4" />
-                            )}
-                            <span>Buat Pesanan POS</span>
-                          </button>
-                        </div>
-                      </form>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setCartOrderSuccess(null);
-                          setCartOrderError("");
-                          setShowCartCheckout(true);
-                        }}
-                        className="w-full rounded-full bg-[#1D1D1F] py-3.5 text-[14px] font-semibold text-white shadow-[0_8px_24px_rgba(29,29,31,0.2)] hover:bg-[#2C2C2E]"
-                      >
-                        Lanjut Pemesanan Optik
-                      </button>
-                    )}
-                  </div>
-                </>
-              )}
-            </motion.aside>
           </motion.div>
         )}
       </AnimatePresence>

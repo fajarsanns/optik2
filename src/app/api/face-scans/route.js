@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { FACE_UI_TO_ENUM, mapDbFrameToUi } from "@/lib/frameMapper";
+import { FACE_UI_TO_ENUM, mapDbFrameToUi, SAFE_FRAME_SELECT } from "@/lib/frameMapper";
 import { MOCK_FRAMES } from "@/lib/mock-frames";
 
 const VALID_FACE_SHAPES = new Set(["OVAL", "ROUND", "SQUARE", "HEART", "OBLONG"]);
@@ -76,6 +76,7 @@ export async function POST(request) {
 
     const activeFrames = await prisma.frame.findMany({
       where: { isActive: true },
+      select: SAFE_FRAME_SELECT,
     });
 
     const uiFrames =

@@ -66,7 +66,7 @@ export const STUDIO_MODELS = [
 
 export const MOCK_FRAMES = [
   {
-    id: "aether-panto",
+    id: "aether-crown-panto",
     sku: "OPT-PNT-001",
     slug: "aether-crown-panto",
     name: "Aether Crown Panto",
@@ -92,7 +92,7 @@ export const MOCK_FRAMES = [
     ],
   },
   {
-    id: "lumina-square",
+    id: "lumina-sculpt-02",
     sku: "OPT-REC-002",
     slug: "lumina-sculpt-02",
     name: "Lumina Sculpt 02",
@@ -105,7 +105,7 @@ export const MOCK_FRAMES = [
     weightGram: 19.8,
     dimensions: "51 □ 19 — 145",
     material: "Mazzucchelli Bio-Acetate",
-    modelUrl: "/models/aviator-black.glb",
+    modelUrl: "/models/meshy_ai_luminas_sclupt_20261213_texture.glb",
     defaultScale: 1.02,
     offsetX: 0,
     offsetY: 0.01,
@@ -118,7 +118,7 @@ export const MOCK_FRAMES = [
     ],
   },
   {
-    id: "halo-round",
+    id: "halo-wire-47",
     sku: "OPT-RND-003",
     slug: "halo-wire-47",
     name: "Halo Wire 47",
@@ -144,7 +144,7 @@ export const MOCK_FRAMES = [
     ],
   },
   {
-    id: "velvet-contour",
+    id: "solstice-contour",
     sku: "OPT-CAT-004",
     slug: "solstice-contour",
     name: "Solstice Contour",
@@ -170,7 +170,7 @@ export const MOCK_FRAMES = [
     ],
   },
   {
-    id: "zenith-browline",
+    id: "zenith-club-50",
     sku: "OPT-CLB-005",
     slug: "zenith-club-50",
     name: "Zenith Club 50",
@@ -195,7 +195,7 @@ export const MOCK_FRAMES = [
     ],
   },
   {
-    id: "forma-hex",
+    id: "forma-geometric",
     sku: "OPT-GEO-006",
     slug: "forma-geometric",
     name: "Forma Geometric",
@@ -221,7 +221,7 @@ export const MOCK_FRAMES = [
     ],
   },
   {
-    id: "aero-navigator",
+    id: "aero-double-bridge",
     sku: "OPT-AVT-007",
     slug: "aero-double-bridge",
     name: "Aero Double-Bridge",
@@ -247,7 +247,7 @@ export const MOCK_FRAMES = [
     ],
   },
   {
-    id: "pure-air-oval",
+    id: "pure-air-rimless",
     sku: "OPT-RML-008",
     slug: "pure-air-rimless",
     name: "Pure Air Rimless",
@@ -260,7 +260,7 @@ export const MOCK_FRAMES = [
     weightGram: 9.6,
     dimensions: "49 □ 21 — 140",
     material: "Rimless Titanium Hinge",
-    modelUrl: "/models/aviator-black.glb",
+    modelUrl: "/models/meshy_ai_pure_air_rimless_20261213_texture.glb",
     defaultScale: 0.98,
     offsetX: 0,
     offsetY: 0,

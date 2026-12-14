@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Glasses, Plus, ScanFace, ShoppingBag } from "lucide-react";
+import { Glasses, Plus, ScanFace } from "lucide-react";
 import { cn, SPRING_TRANSITION } from "@/lib/utils";
 
 const NAV_ITEMS = [
@@ -16,8 +16,6 @@ export default function FloatingNavbar({
   activeTab = "katalog",
   onTabChange,
   onOpenTryOn,
-  cartCount = 0,
-  onOpenCart,
 }) {
   return (
     <header className="sticky top-4 z-40 px-4 sm:px-6">
@@ -77,7 +75,7 @@ export default function FloatingNavbar({
           })}
         </div>
 
-        {/* Right Actions: Admin Link + Bag Pill + Primary "3D Try-On" Capsule */}
+        {/* Right Actions: Admin Link + Primary "3D Try-On" Capsule */}
         <div className="flex items-center gap-2">
           <Link
             href="/admin/frames"
@@ -86,16 +84,6 @@ export default function FloatingNavbar({
             <Plus className="h-3.5 w-3.5 stroke-[2]" />
             <span>Tambah Frame</span>
           </Link>
-
-          <button
-            type="button"
-            onClick={onOpenCart}
-            aria-label={`Tas Belanja (${cartCount} item)`}
-            className="relative flex h-9 items-center gap-1.5 rounded-full bg-[#1D1D1F]/[0.05] px-3 text-[13px] font-medium text-[#1D1D1F] transition-transform duration-150 hover:bg-[#1D1D1F]/[0.09] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]"
-          >
-            <ShoppingBag className="h-4 w-4 stroke-[1.75]" />
-            <span className="tabular-nums text-[12px] font-semibold">{cartCount}</span>
-          </button>
 
           <motion.button
             type="button"

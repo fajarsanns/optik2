@@ -1,23 +1,21 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
-import { Box, Check, Plus, ScanFace } from "lucide-react";
+import { Box, Pencil, ScanFace, Trash2 } from "lucide-react";
 import EyewearRenderer from "@/components/ui/EyewearRenderer";
 import { cn, formatRupiah, SPRING_TRANSITION } from "@/lib/utils";
 
-export default function FrameCard({ frame, onTryOn, onQuickAdd }) {
+export default function FrameCard({ frame, onTryOn, onDelete }) {
   const [selectedColorIdx, setSelectedColorIdx] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
-  const [justAdded, setJustAdded] = useState(false);
 
   const activeColor = frame.colors[selectedColorIdx] || frame.colors[0];
 
-  const handleQuickAdd = (e) => {
+  const handleDeleteClick = (e) => {
     e.stopPropagation();
-    onQuickAdd?.(frame, activeColor);
-    setJustAdded(true);
-    setTimeout(() => setJustAdded(false), 1200);
+    onDelete?.(frame);
   };
 
   return (
@@ -58,15 +56,35 @@ export default function FrameCard({ frame, onTryOn, onQuickAdd }) {
           </span>
         </div>
 
-        {/* Top-Right 3D Cube Badge */}
-        <div
-          title="Mendukung 3D AR Try-On"
-          className="absolute top-3 right-3 z-10 flex h-7 items-center gap-1 rounded-full bg-white/80 px-2.5 backdrop-blur-xl border border-white/60 text-[#1D1D1F] shadow-[0_2px_10px_rgba(0,0,0,0.04)]"
-        >
-          <Box className="h-3.5 w-3.5 stroke-[1.8]" />
-          <span className="text-[10px] font-semibold uppercase tracking-wider">
-            3D
-          </span>
+        {/* Top-Right 3D Cube Badge + Quick Edit / Delete Icons */}
+        <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5">
+          <Link
+            href={`/admin/frames?edit=${encodeURIComponent(frame.id || frame.slug || frame.sku)}`}
+            onClick={(e) => e.stopPropagation()}
+            aria-label={`Edit ${frame.name}`}
+            title={`Edit ${frame.name}`}
+            className="flex h-7 w-7 items-center justify-center rounded-full bg-white/85 text-[#1D1D1F] backdrop-blur-xl border border-white/60 shadow-[0_2px_10px_rgba(0,0,0,0.06)] transition-colors hover:bg-[#1D1D1F] hover:text-white"
+          >
+            <Pencil className="h-3.5 w-3.5 stroke-[1.8]" />
+          </Link>
+          <button
+            type="button"
+            onClick={handleDeleteClick}
+            aria-label={`Hapus ${frame.name}`}
+            title={`Hapus ${frame.name}`}
+            className="flex h-7 w-7 items-center justify-center rounded-full bg-white/85 text-red-600 backdrop-blur-xl border border-white/60 shadow-[0_2px_10px_rgba(0,0,0,0.06)] transition-colors hover:bg-red-600 hover:text-white"
+          >
+            <Trash2 className="h-3.5 w-3.5 stroke-[1.8]" />
+          </button>
+          <div
+            title="Mendukung 3D AR Try-On"
+            className="flex h-7 items-center gap-1 rounded-full bg-white/80 px-2.5 backdrop-blur-xl border border-white/60 text-[#1D1D1F] shadow-[0_2px_10px_rgba(0,0,0,0.04)]"
+          >
+            <Box className="h-3.5 w-3.5 stroke-[1.8]" />
+            <span className="text-[10px] font-semibold uppercase tracking-wider">
+              3D
+            </span>
+          </div>
         </div>
 
         {/* Eyewear Vector Silhouette with Smooth Spring Hover Scale */}
@@ -157,11 +175,11 @@ export default function FrameCard({ frame, onTryOn, onQuickAdd }) {
           </button>
         </div>
 
-        {/* Price & Tactile Quick-Add (+) Button */}
+        {/* Price & Direct 3D Try-On CTA */}
         <div className="mt-4 flex items-center justify-between border-t border-black/[0.05] pt-3.5">
           <div>
             <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#86868B]">
-              Frame + Lensa Standar
+              {frame.materialEnum || frame.material}
             </span>
             <span className="text-[16px] font-semibold tracking-tight text-[#1D1D1F] tabular-nums">
               {formatRupiah(frame.price)}
@@ -170,22 +188,14 @@ export default function FrameCard({ frame, onTryOn, onQuickAdd }) {
 
           <motion.button
             type="button"
-            whileTap={{ scale: 0.93 }}
+            whileTap={{ scale: 0.94 }}
             transition={SPRING_TRANSITION}
-            onClick={handleQuickAdd}
-            aria-label={`Tambah ${frame.name} ke tas`}
-            className={cn(
-              "flex h-9 w-9 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]",
-              justAdded
-                ? "bg-[#0D9488] text-white shadow-sm"
-                : "bg-[#1D1D1F] text-white hover:bg-[#2C2C2E] shadow-[0_4px_12px_rgba(29,29,31,0.18)]"
-            )}
+            onClick={() => onTryOn?.(frame, selectedColorIdx)}
+            aria-label={`Coba ${frame.name} di 3D Virtual Try-On`}
+            className="flex h-9 items-center gap-1.5 rounded-full bg-[#1D1D1F] px-3.5 text-[12px] font-semibold text-white shadow-[0_4px_12px_rgba(29,29,31,0.18)] transition-colors hover:bg-[#2C2C2E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]"
           >
-            {justAdded ? (
-              <Check className="h-4 w-4 stroke-[2.2]" />
-            ) : (
-              <Plus className="h-4 w-4 stroke-[2]" />
-            )}
+            <ScanFace className="h-3.5 w-3.5 text-[#38BDF8]" />
+            <span>Coba 3D</span>
           </motion.button>
         </div>
       </div>

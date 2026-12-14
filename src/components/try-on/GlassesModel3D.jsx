@@ -18,6 +18,13 @@ class ModelErrorBoundary extends Component {
     return { hasError: true };
   }
 
+  componentDidCatch(error) {
+    console.error(
+      `[GlassesModel3D] Gagal memuat file .glb (${this.props.modelUrl}):`,
+      error
+    );
+  }
+
   componentDidUpdate(prevProps) {
     if (prevProps.modelUrl !== this.props.modelUrl && this.state.hasError) {
       this.setState({ hasError: false });
@@ -394,6 +401,10 @@ export default function GlassesModel3D({
   );
 
   if (!modelSrc) {
+    console.error(
+      "[GlassesModel3D] model3dUrl kosong untuk frame:",
+      frame?.name || frame?.id
+    );
     return (
       <group position={[0, liveOffsetY, liveOffsetZ]} rotation={[pitchOffset, 0, 0]}>
         {fallback}
@@ -402,15 +413,15 @@ export default function GlassesModel3D({
   }
 
   return (
-    <ModelErrorBoundary modelUrl={modelSrc} fallback={fallback}>
-      <Suspense fallback={fallback}>
+    <ModelErrorBoundary key={modelSrc} modelUrl={modelSrc} fallback={fallback}>
+      <Suspense fallback={null}>
         {/* Natural optical pantoscopic tilt & live Y/Z fine-tuning */}
         <group
           position={[0, liveOffsetY, liveOffsetZ]}
           rotation={[pitchOffset, 0, 0]}
           scale={[1, 1, effectiveTemple]}
         >
-          <GLTFGlassesMesh modelUrl={modelSrc} />
+          <GLTFGlassesMesh key={modelSrc} modelUrl={modelSrc} />
         </group>
       </Suspense>
     </ModelErrorBoundary>

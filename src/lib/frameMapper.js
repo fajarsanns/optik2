@@ -74,6 +74,31 @@ function normalizeColors(rawColors) {
   });
 }
 
+// Safe Prisma select omitting raw DateTime columns so manual SQL rows with '0000-00-00' never trigger P2020
+export const SAFE_FRAME_SELECT = {
+  id: true,
+  sku: true,
+  name: true,
+  slug: true,
+  description: true,
+  brand: true,
+  price: true,
+  stock: true,
+  material: true,
+  frameStyle: true,
+  gender: true,
+  recommendedFaceShapes: true,
+  colors: true,
+  thumbnailUrl: true,
+  model3dUrl: true,
+  defaultScale: true,
+  offsetX: true,
+  offsetY: true,
+  offsetZ: true,
+  templeLength: true,
+  isActive: true,
+};
+
 export function mapDbFrameToUi(dbFrame) {
   const rawFaces = Array.isArray(dbFrame.recommendedFaceShapes)
     ? dbFrame.recommendedFaceShapes

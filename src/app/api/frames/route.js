@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
-import { access, mkdir, writeFile } from "fs/promises";
+import { mkdir, writeFile } from "fs/promises";
 import path from "path";
 import prisma from "@/lib/prisma";
-import { FACE_UI_TO_ENUM, mapDbFrameToUi } from "@/lib/frameMapper";
+import { FACE_UI_TO_ENUM, mapDbFrameToUi, SAFE_FRAME_SELECT } from "@/lib/frameMapper";
 import { MOCK_FRAMES } from "@/lib/mock-frames";
+
+export const dynamic = "force-dynamic";
 
 const VALID_STYLES = new Set([
   "AVIATOR",
@@ -27,27 +29,14 @@ const VALID_GENDERS = new Set(["UNISEX", "MEN", "WOMEN", "KIDS"]);
 
 const VALID_FACE_SHAPES = new Set(["OVAL", "ROUND", "SQUARE", "HEART", "OBLONG"]);
 
-function sanitizeFilename(rawName, fallbackPrefix, forcedExt) {
+function buildUniqueFilename(rawName, fallbackPrefix, forcedExt) {
   const parsed = path.parse(rawName || "");
   const cleanBase = (parsed.name || fallbackPrefix)
     .toLowerCase()
     .replace(/[^a-z0-9-_]+/g, "-")
     .replace(/^-+|-+$/g, "");
   const ext = (forcedExt || parsed.ext || "").toLowerCase();
-  return `${cleanBase || fallbackPrefix}${ext}`;
-}
-
-async function resolveUniqueFilePath(dirPath, filename) {
-  const parsed = path.parse(filename);
-  let candidate = filename;
-  try {
-    await access(path.join(dirPath, candidate));
-    // File already exists — append short timestamp so we don't overwrite another frame's asset
-    candidate = `${parsed.name}-${Date.now()}${parsed.ext}`;
-  } catch {
-    // File does not exist yet — safe to use clean filename
-  }
-  return candidate;
+  return `${cleanBase || fallbackPrefix}-${Date.now()}${ext}`;
 }
 
 function slugifyName(name) {
@@ -130,7 +119,7 @@ export async function GET(request) {
 
     const dbFrames = await prisma.frame.findMany({
       where,
-      orderBy: [{ createdAt: "asc" }],
+      select: SAFE_FRAME_SELECT,
     });
 
     // If database table is empty (not seeded yet), return fallback safely
@@ -258,8 +247,11 @@ export async function POST(request) {
 
     const modelsDir = path.join(process.cwd(), "public", "models");
     await mkdir(modelsDir, { recursive: true });
-    const cleanModelName = sanitizeFilename(model3dFile.name, "frame-model", ".glb");
-    const finalModelFilename = await resolveUniqueFilePath(modelsDir, cleanModelName);
+    const finalModelFilename = buildUniqueFilename(
+      model3dFile.name,
+      slugifyName(name),
+      ".glb"
+    );
     const modelBuffer = Buffer.from(await model3dFile.arrayBuffer());
     await writeFile(path.join(modelsDir, finalModelFilename), modelBuffer);
     const model3dUrl = `/models/${finalModelFilename}`;
@@ -285,14 +277,10 @@ export async function POST(request) {
 
       const imagesDir = path.join(process.cwd(), "public", "images");
       await mkdir(imagesDir, { recursive: true });
-      const cleanThumbName = sanitizeFilename(
+      const finalThumbFilename = buildUniqueFilename(
         thumbnailFile.name,
-        "frame-thumb",
+        slugifyName(name),
         thumbExt
-      );
-      const finalThumbFilename = await resolveUniqueFilePath(
-        imagesDir,
-        cleanThumbName
       );
       const thumbBuffer = Buffer.from(await thumbnailFile.arrayBuffer());
       await writeFile(path.join(imagesDir, finalThumbFilename), thumbBuffer);
