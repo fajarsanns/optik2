@@ -36,6 +36,14 @@ const FACE_SHAPE_OPTIONS = [
   { value: "OBLONG", label: "Panjang (Oblong)", shortLabel: "Panjang" },
 ];
 
+const ENUM_TO_READABLE_SHAPE = {
+  OVAL: "Oval",
+  ROUND: "Bulat",
+  SQUARE: "Kotak",
+  HEART: "Hati",
+  OBLONG: "Panjang",
+};
+
 function getFrameRecommendationRank(frame, faceShapeEnum) {
   if (!frame || !faceShapeEnum) return 0;
   const shapes = Array.isArray(frame.recommendedFaceShapes) && frame.recommendedFaceShapes.length > 0
@@ -110,6 +118,7 @@ export default function SpatialTryOnStudio({
   );
 
   const [faceShapeMode, setFaceShapeMode] = useState("AUTO"); // "AUTO" | "OVAL" | "ROUND" | "SQUARE" | "HEART" | "OBLONG"
+  const [carouselFilterMode, setCarouselFilterMode] = useState("ALL"); // "ALL" | "RECOMMENDED"
   const [selectedFrameId, setSelectedFrameId] = useState(
     () => initialFrameId || propFrames[0]?.id || ""
   );
@@ -217,8 +226,11 @@ export default function SpatialTryOnStudio({
     [faceShapeMode]
   );
 
-  // Sort ALL frames so recommended frames for activeFaceShapeEnum appear first on the left, keeping all frames tryable
-  const frames = useMemo(() => {
+  const activeFaceReadableLabel =
+    ENUM_TO_READABLE_SHAPE[activeFaceShapeEnum] || "Oval";
+
+  // Sort ALL frames so recommended frames for activeFaceShapeEnum appear first on the left
+  const allSortedFrames = useMemo(() => {
     return rawFrames
       .map((frame, originalIdx) => ({
         frame,
@@ -228,6 +240,19 @@ export default function SpatialTryOnStudio({
       .sort((a, b) => b.rank - a.rank || a.originalIdx - b.originalIdx)
       .map((entry) => entry.frame);
   }, [rawFrames, activeFaceShapeEnum]);
+
+  const recommendedFrames = useMemo(
+    () =>
+      allSortedFrames.filter(
+        (frame) => getFrameRecommendationRank(frame, activeFaceShapeEnum) > 0
+      ),
+    [allSortedFrames, activeFaceShapeEnum]
+  );
+
+  const frames =
+    carouselFilterMode === "RECOMMENDED" && recommendedFrames.length > 0
+      ? recommendedFrames
+      : allSortedFrames;
 
   const resolvedFrameIdx = frames.findIndex((f) =>
     matchesFrameIdentifier(f, selectedFrameId)
@@ -1734,44 +1759,81 @@ export default function SpatialTryOnStudio({
           )}
         </AnimatePresence>
 
-        {/* BOTTOM CAMERA CONTROLS: Active Frame Label + Horizontal Snap-Carousel Dial + iOS Shutter Bar */}
+        {/* BOTTOM CAMERA CONTROLS: Filter Tabs + Active Frame Label + Horizontal Snap-Carousel Dial + iOS Shutter Bar */}
         <div className="absolute inset-x-0 bottom-4 z-30 flex flex-col items-center">
-          {/* Active Frame Compact Readout Pill */}
-          {activeFrame && (
-            <button
-              type="button"
-              onClick={() => {
-                setInspectorTab("lensa");
-                setShowInspector((prev) => !prev);
-              }}
-              className="mb-2.5 inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 rounded-full bg-neutral-900/72 px-3.5 py-1 text-[12px] font-medium text-white backdrop-blur-xl border border-white/15 shadow-sm hover:bg-neutral-900/85"
-            >
-              {activeFrameRecommended && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#0071E3]/90 px-2 py-0.5 text-[10px] font-semibold text-white">
-                  <span className="h-1.5 w-1.5 rounded-full bg-white" />
-                  Cocok
+          {/* Top Row above Carousel: Quick Filter Tabs ("Semua" vs "Cocok untuk [Wajah]") + Active Frame Readout Pill */}
+          <div className="mb-2 flex flex-wrap items-center justify-center gap-1.5 px-3">
+            <div className="inline-flex items-center gap-1 rounded-full bg-neutral-900/72 p-0.5 backdrop-blur-xl border border-white/15 shadow-sm">
+              <button
+                type="button"
+                onClick={() => setCarouselFilterMode("ALL")}
+                className={cn(
+                  "rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all tabular-nums",
+                  carouselFilterMode === "ALL"
+                    ? "bg-white text-[#1D1D1F] shadow-sm"
+                    : "text-white/75 hover:text-white"
+                )}
+              >
+                Semua ({allSortedFrames.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setCarouselFilterMode("RECOMMENDED");
+                  if (
+                    !activeFrameRecommended &&
+                    recommendedFrames[0]?.id
+                  ) {
+                    setSelectedFrameId(recommendedFrames[0].id);
+                    scrollToDialIndex(0);
+                  }
+                }}
+                className={cn(
+                  "rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all tabular-nums",
+                  carouselFilterMode === "RECOMMENDED"
+                    ? "bg-gradient-to-r from-[#0071E3] to-[#0D9488] text-white shadow-sm"
+                    : "text-white/80 hover:text-white"
+                )}
+              >
+                Cocok untuk {activeFaceReadableLabel} ({recommendedFrames.length})
+              </button>
+            </div>
+
+            {activeFrame && (
+              <button
+                type="button"
+                onClick={() => {
+                  setInspectorTab("lensa");
+                  setShowInspector((prev) => !prev);
+                }}
+                className="inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 rounded-full bg-neutral-900/72 px-3.5 py-1 text-[12px] font-medium text-white backdrop-blur-xl border border-white/15 shadow-sm hover:bg-neutral-900/85"
+              >
+                {activeFrameRecommended ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#0071E3] to-[#0D9488] px-2.5 py-0.5 text-[10px] font-semibold text-white shadow-sm">
+                    ✓ Cocok untuk Wajah {activeFaceReadableLabel}
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold text-white/75">
+                    Alternatif
+                  </span>
+                )}
+                <span className="font-semibold">{activeFrame.name}</span>
+                <span className="text-white/40">•</span>
+                <span className="text-white/85 tabular-nums">
+                  {formatRupiah(totalPrice)}
                 </span>
-              )}
-              <span className="font-semibold">{activeFrame.name}</span>
-              <span className="text-white/40">•</span>
-              <span className="text-white/85 tabular-nums">
-                {formatRupiah(totalPrice)}
-              </span>
-              <span className="rounded-full bg-white/12 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-white/80">
-                {activeFrame.frameStyle || activeFrame.shapeStyle}
-                {activeFrame.materialEnum ? ` • ${activeFrame.materialEnum}` : ""}
-              </span>
-              <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#38BDF8]">
-                {activeLens.id === "normal" ? "UV400" : activeLens.id}
-              </span>
-            </button>
-          )}
+                <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#38BDF8]">
+                  {activeLens.id === "normal" ? "UV400" : activeLens.id}
+                </span>
+              </button>
+            )}
+          </div>
 
           {/* Horizontal Snap-Carousel Frame Dial (100% synced with catalog / MySQL frames & sorted by active face shape) */}
           <div
             ref={dialRef}
             onScroll={handleDialScroll}
-            className="no-scrollbar flex w-full max-w-lg snap-x snap-mandatory items-center gap-3.5 overflow-x-auto px-[calc(50%-28px)] py-2"
+            className="no-scrollbar flex w-full max-w-lg snap-x snap-mandatory items-center gap-4 overflow-x-auto px-[calc(50%-28px)] py-3"
             role="listbox"
             aria-label="Pemilih Frame 3D"
           >
@@ -1801,26 +1863,32 @@ export default function SpatialTryOnStudio({
                   }}
                   animate={{
                     scale: isSelected ? 1.15 : 0.92,
-                    opacity: isSelected ? 1 : 0.68,
+                    opacity: isRecommended ? 1 : isSelected ? 0.9 : 0.45,
                   }}
                   transition={SPRING_TRANSITION}
                   className={cn(
-                    "relative flex h-14 w-14 shrink-0 snap-center flex-col items-center justify-center rounded-full backdrop-blur-2xl transition-colors focus-visible:outline-none",
+                    "relative flex h-14 w-14 shrink-0 snap-center flex-col items-center justify-center rounded-full backdrop-blur-2xl transition-all focus-visible:outline-none",
                     isSelected
-                      ? "bg-white text-[#1D1D1F] ring-2 ring-white ring-offset-2 ring-offset-black/50 shadow-[0_8px_24px_rgba(0,0,0,0.28)]"
-                      : "bg-white/25 text-white border border-white/30 hover:bg-white/40"
+                      ? isRecommended
+                        ? "bg-white text-[#1D1D1F] ring-2 ring-blue-500 ring-offset-2 ring-offset-black/60 shadow-[0_8px_24px_rgba(0,113,227,0.38)]"
+                        : "bg-white text-[#1D1D1F] ring-2 ring-white/80 ring-offset-2 ring-offset-black/50 shadow-[0_8px_24px_rgba(0,0,0,0.28)]"
+                      : isRecommended
+                        ? "bg-white/35 text-white ring-2 ring-blue-500 shadow-[0_4px_14px_rgba(0,113,227,0.25)] hover:bg-white/50"
+                        : "bg-white/15 text-white/80 border border-white/20 hover:opacity-75"
                   )}
                   title={
                     isRecommended
-                      ? `${frame.name} (Cocok untuk wajah ${activeFaceOption.shortLabel})`
-                      : frame.name
+                      ? `${frame.name} — Cocok untuk Wajah ${activeFaceReadableLabel}`
+                      : `${frame.name} — Alternatif`
                   }
                 >
                   {isRecommended && (
                     <span
                       aria-label="Direkomendasikan"
-                      className="absolute -top-0.5 -right-0.5 z-10 h-3 w-3 rounded-full bg-[#0071E3] ring-2 ring-white shadow-sm"
-                    />
+                      className="pointer-events-none absolute -bottom-2 z-10 rounded-full bg-gradient-to-r from-[#0071E3] to-[#0D9488] px-1.5 py-[1px] text-[9px] font-bold tracking-tight text-white shadow-sm ring-1 ring-white/80"
+                    >
+                      Cocok
+                    </span>
                   )}
                   <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full">
                     {hasValidThumb ? (
