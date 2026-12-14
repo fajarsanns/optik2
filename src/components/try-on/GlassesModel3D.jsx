@@ -4,6 +4,18 @@ import React, { Component, Suspense, useMemo } from "react";
 import * as THREE from "three";
 import { useGLTF } from "@react-three/drei";
 
+const TEMPLE_TIP_SCALE_BY_MODEL = {
+  "rose-gold-rectangle": 0.78,
+  "halo-wire-47": 0.76,
+  "solstice-contour": 0.75,
+  "zenith-club-50": 0.79,
+  "pure-air-rimless": 0.82,
+};
+
+export function preloadGlassesModel(modelUrl) {
+  if (typeof modelUrl === "string" && modelUrl) useGLTF.preload(modelUrl);
+}
+
 /**
  * ErrorBoundary so missing .glb files in public/models/ gracefully fall back
  * to the procedural 3D glasses mesh without crashing the Three.js scene.
@@ -67,6 +79,45 @@ function isModelFacingNegativeZ(root, box, size, center) {
   return bridgeMeanZ < center.z - size.z * 0.05;
 }
 
+function fitTempleTipsToPanto(root, box, size, center, tipScale) {
+  if (tipScale >= 0.999) return;
+
+  root.updateMatrixWorld(true);
+  const hingeZ = box.min.z + size.z * 0.58;
+  const depthRange = Math.max(hingeZ - box.min.z, 0.001);
+  const vertex = new THREE.Vector3();
+  const inverseWorld = new THREE.Matrix4();
+
+  root.traverse((obj) => {
+    if (!obj.isMesh || !obj.geometry?.attributes?.position) return;
+
+    // Scene clones share geometry with the loader cache, so clone before editing vertices.
+    const geometry = obj.geometry.clone();
+    obj.geometry = geometry;
+    const positions = geometry.attributes.position;
+    inverseWorld.copy(obj.matrixWorld).invert();
+
+    for (let i = 0; i < positions.count; i += 1) {
+      vertex.fromBufferAttribute(positions, i).applyMatrix4(obj.matrixWorld);
+      const tailProgress = THREE.MathUtils.clamp(
+        (hingeZ - vertex.z) / depthRange,
+        0,
+        1
+      );
+      const smoothProgress = tailProgress * tailProgress * (3 - 2 * tailProgress);
+      const lateralScale = 1 - (1 - tipScale) * smoothProgress;
+      vertex.x = center.x + (vertex.x - center.x) * lateralScale;
+      vertex.applyMatrix4(inverseWorld);
+      positions.setXYZ(i, vertex.x, vertex.y, vertex.z);
+    }
+
+    positions.needsUpdate = true;
+    geometry.computeVertexNormals();
+    geometry.computeBoundingBox();
+    geometry.computeBoundingSphere();
+  });
+}
+
 /**
  * Loads a Tripo3D .glb model, normalizes width (size.x) to 1.0 unit,
  * ensures front lenses face +Z and temples extend -Z, and locks the pivot (0, 0, 0)
@@ -95,6 +146,16 @@ function GLTFGlassesMesh({ modelUrl }) {
     // Flip 180deg if front bridge faces -Z instead of +Z
     if (isModelFacingNegativeZ(clonedScene, box, size, center)) {
       clonedScene.rotation.y += Math.PI;
+      clonedScene.updateMatrixWorld(true);
+      box = new THREE.Box3().setFromObject(clonedScene);
+      size = box.getSize(new THREE.Vector3());
+      center = box.getCenter(new THREE.Vector3());
+    }
+
+    const modelKey = modelUrl.split("/").pop()?.replace(/\.glb$/i, "");
+    const tipScale = TEMPLE_TIP_SCALE_BY_MODEL[modelKey] ?? 1;
+    fitTempleTipsToPanto(clonedScene, box, size, center, tipScale);
+    if (tipScale < 0.999) {
       clonedScene.updateMatrixWorld(true);
       box = new THREE.Box3().setFromObject(clonedScene);
       size = box.getSize(new THREE.Vector3());
@@ -150,7 +211,7 @@ function GLTFGlassesMesh({ modelUrl }) {
     });
 
     return clonedScene;
-  }, [scene]);
+  }, [scene, modelUrl]);
 
   return <primitive object={normalizedScene} />;
 }

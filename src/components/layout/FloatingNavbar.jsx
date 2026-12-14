@@ -27,16 +27,16 @@ export default function FloatingNavbar({
         <button
           type="button"
           onClick={() => onTabChange?.("katalog")}
-          className="group flex items-center gap-2.5 rounded-full py-1 pl-2 pr-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]"
+          className="group flex items-center gap-2.5 rounded-full py-1 pl-2 pr-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#244F78]"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#1D1D1F] text-white shadow-sm ring-1 ring-inset ring-white/20 transition-transform duration-150 group-active:scale-95">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#102A43] text-white shadow-sm ring-1 ring-inset ring-white/20 transition-transform duration-150 group-active:scale-95">
             <Glasses className="h-4 w-4 stroke-[1.8]" />
           </span>
           <div className="flex flex-col">
-            <span className="text-[13px] font-semibold tracking-tight text-[#1D1D1F] leading-none">
-              AETHER OPTIK
+            <span className="text-[13px] font-semibold tracking-tight text-[#102A43] leading-none">
+              KEJORA OPTIK
             </span>
-            <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#6E6E73] leading-none">
+            <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#526579] leading-none">
               Spatial Studio
             </span>
           </div>
@@ -46,7 +46,7 @@ export default function FloatingNavbar({
         <div
           role="tablist"
           aria-label="Menu Bagian"
-          className="hidden md:flex items-center rounded-full bg-[#1D1D1F]/[0.05] p-1 ring-1 ring-inset ring-black/[0.04]"
+          className="hidden md:flex items-center rounded-full bg-[#102A43]/[0.05] p-1 ring-1 ring-inset ring-black/[0.04]"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activeTab === item.id;
@@ -58,8 +58,8 @@ export default function FloatingNavbar({
                 aria-selected={isActive}
                 onClick={() => onTabChange?.(item.id)}
                 className={cn(
-                  "relative rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]",
-                  isActive ? "text-[#1D1D1F]" : "text-[#6E6E73] hover:text-[#1D1D1F]"
+                  "relative rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#244F78]",
+                  isActive ? "text-[#102A43]" : "text-[#526579] hover:text-[#102A43]"
                 )}
               >
                 {isActive && (
@@ -79,7 +79,7 @@ export default function FloatingNavbar({
         <div className="flex items-center gap-2">
           <Link
             href="/admin/frames"
-            className="hidden sm:flex h-9 items-center gap-1.5 rounded-full bg-[#1D1D1F]/[0.05] px-3 text-[12px] font-medium text-[#1D1D1F] transition-colors hover:bg-[#1D1D1F]/[0.1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]"
+            className="hidden sm:flex h-9 items-center gap-1.5 rounded-full bg-[#102A43]/[0.05] px-3 text-[12px] font-medium text-[#102A43] transition-colors hover:bg-[#102A43]/[0.1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#244F78]"
           >
             <Plus className="h-3.5 w-3.5 stroke-[2]" />
             <span>Tambah Frame</span>
@@ -90,9 +90,9 @@ export default function FloatingNavbar({
             whileTap={{ scale: 0.97 }}
             transition={SPRING_TRANSITION}
             onClick={onOpenTryOn}
-            className="flex h-9 items-center gap-2 rounded-full bg-[#1D1D1F] px-4 text-[13px] font-medium text-white shadow-[0_4px_14px_rgba(29,29,31,0.22)] ring-1 ring-inset ring-white/15 transition-colors hover:bg-[#2C2C2E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]"
+            className="flex h-9 items-center gap-2 rounded-full bg-[#102A43] px-4 text-[13px] font-medium text-white shadow-[0_4px_14px_rgba(29,29,31,0.22)] ring-1 ring-inset ring-white/15 transition-colors hover:bg-[#0B1F33] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#244F78]"
           >
-            <ScanFace className="h-4 w-4 stroke-[1.8] text-[#38BDF8]" />
+            <ScanFace className="h-4 w-4 stroke-[1.8] text-[#AFC8DF]" />
             <span>3D Try-On</span>
           </motion.button>
         </div>
@@ -109,7 +109,7 @@ export default function FloatingNavbar({
               onClick={() => onTabChange?.(item.id)}
               className={cn(
                 "relative flex-1 rounded-full py-1.5 text-center text-[12px] font-medium transition-colors",
-                isActive ? "text-[#1D1D1F]" : "text-[#6E6E73]"
+                isActive ? "text-[#102A43]" : "text-[#526579]"
               )}
             >
               {isActive && (

@@ -32,23 +32,19 @@ function shouldIgnoreTFLiteNoise(args) {
   );
 }
 
-function runWithoutTFLiteInfoNoise(fn) {
-  const origError = console.error;
-  const origWarn = console.warn;
+// Install this before MediaPipe is dynamically imported. Its WASM runtime can
+// retain console methods during initialization, so swapping them only around
+// detectForVideo() is too late to filter the benign startup message reliably.
+if (typeof window !== "undefined" && !window.__optikTFLiteNoiseFiltered) {
+  window.__optikTFLiteNoiseFiltered = true;
+  const originalError = console.error;
+  const originalWarn = console.warn;
   console.error = (...args) => {
-    if (shouldIgnoreTFLiteNoise(args)) return;
-    origError.apply(console, args);
+    if (!shouldIgnoreTFLiteNoise(args)) originalError.apply(console, args);
   };
   console.warn = (...args) => {
-    if (shouldIgnoreTFLiteNoise(args)) return;
-    origWarn.apply(console, args);
+    if (!shouldIgnoreTFLiteNoise(args)) originalWarn.apply(console, args);
   };
-  try {
-    return fn();
-  } finally {
-    console.error = origError;
-    console.warn = origWarn;
-  }
 }
 
 /**
@@ -283,9 +279,7 @@ export function useFacePose3D({
             );
             lastTimestampMsRef.current = nowMs;
 
-            const result = runWithoutTFLiteInfoNoise(() =>
-              landmarkerRef.current.detectForVideo(video, nowMs)
-            );
+            const result = landmarkerRef.current.detectForVideo(video, nowMs);
             const landmarks = result?.faceLandmarks?.[0];
 
             if (!cancelled && landmarks && landmarks.length >= 468) {
@@ -335,9 +329,7 @@ export function useFacePose3D({
             img.naturalWidth > 0 &&
             img.naturalHeight > 0
           ) {
-            const result = runWithoutTFLiteInfoNoise(() =>
-              landmarkerRef.current.detect(img)
-            );
+            const result = landmarkerRef.current.detect(img);
             const landmarks = result?.faceLandmarks?.[0];
 
             if (!cancelled && landmarks && landmarks.length >= 468) {

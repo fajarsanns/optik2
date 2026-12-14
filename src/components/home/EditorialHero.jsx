@@ -33,19 +33,19 @@ export default function EditorialHero({
         {/* Left Editorial Typography Column */}
         <div className="lg:col-span-6 space-y-7">
           <div className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3.5 py-1.5 backdrop-blur-xl border border-white/60 ring-1 ring-black/[0.04] shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
-            <span className="h-2 w-2 rounded-full bg-gradient-to-r from-[#0071E3] to-[#0D9488]" />
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#1D1D1F]">
+            <span className="h-2 w-2 rounded-full bg-gradient-to-r from-[#244F78] to-[#4D6F8D]" />
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#102A43]">
               Spatial AR Fitting • AI Biometric Scan
             </span>
           </div>
 
           <div className="space-y-4">
-            <h1 className="text-[40px] sm:text-[52px] lg:text-[58px] font-semibold leading-[1.06] tracking-[-0.028em] text-[#1D1D1F]">
+            <h1 className="text-[40px] sm:text-[52px] lg:text-[58px] font-semibold leading-[1.06] tracking-[-0.028em] text-[#102A43]">
               Presisi di Setiap
               <br />
               Sudut Wajah.
             </h1>
-            <p className="max-w-xl text-[16px] sm:text-[17px] leading-[1.6] text-[#6E6E73] font-normal">
+            <p className="max-w-xl text-[16px] sm:text-[17px] leading-[1.6] text-[#526579] font-normal">
               Pemindaian anatomi wajah 3D AR secara real-time memetakan jarak pupil,
               lebar tulang pipi, dan kurva hidung untuk merekomendasikan bingkai
               dengan proporsi optik paling akurat.
@@ -59,7 +59,7 @@ export default function EditorialHero({
               whileTap={{ scale: 0.97 }}
               transition={SPRING_TRANSITION}
               onClick={() => onStartScan?.(currentFrame)}
-              className="inline-flex h-12 items-center gap-2.5 rounded-full bg-[#1D1D1F] px-6 text-[14px] font-medium text-white shadow-[0_10px_28px_rgba(29,29,31,0.18)] ring-1 ring-inset ring-white/15 transition-colors hover:bg-[#2C2C2E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]"
+              className="inline-flex h-12 items-center gap-2.5 rounded-full bg-[#102A43] px-6 text-[14px] font-medium text-white shadow-[0_10px_28px_rgba(29,29,31,0.18)] ring-1 ring-inset ring-white/15 transition-colors hover:bg-[#0B1F33] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#244F78]"
             >
               <ScanFace className="h-4 w-4 stroke-[1.8]" />
               <span>Mulai Scan Wajah</span>
@@ -70,36 +70,36 @@ export default function EditorialHero({
               whileTap={{ scale: 0.97 }}
               transition={SPRING_TRANSITION}
               onClick={onScrollCatalog}
-              className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[14px] font-medium text-[#1D1D1F] shadow-[0_4px_16px_rgba(0,0,0,0.05)] ring-1 ring-inset ring-black/[0.08] transition-colors hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]"
+              className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[14px] font-medium text-[#102A43] shadow-[0_4px_16px_rgba(0,0,0,0.05)] ring-1 ring-inset ring-black/[0.08] transition-colors hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#244F78]"
             >
               <span>Lihat Koleksi</span>
-              <ArrowDownRight className="h-4 w-4 stroke-[1.8] text-[#6E6E73]" />
+              <ArrowDownRight className="h-4 w-4 stroke-[1.8] text-[#526579]" />
             </motion.button>
           </div>
 
           {/* Precision Optical Telemetry Specs */}
           <div className="grid grid-cols-3 gap-4 border-t border-black/[0.07] pt-6 max-w-lg">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#86868B]">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#75889C]">
                 Presisi Pupil
               </p>
-              <p className="mt-1 text-[20px] font-semibold tracking-tight text-[#1D1D1F] tabular-nums">
+              <p className="mt-1 text-[20px] font-semibold tracking-tight text-[#102A43] tabular-nums">
                 ±0.4 mm
               </p>
             </div>
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#86868B]">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#75889C]">
                 Mesh Landmark
               </p>
-              <p className="mt-1 text-[20px] font-semibold tracking-tight text-[#1D1D1F] tabular-nums">
+              <p className="mt-1 text-[20px] font-semibold tracking-tight text-[#102A43] tabular-nums">
                 468 Titik
               </p>
             </div>
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#86868B]">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#75889C]">
                 Rasio Kecocokan
               </p>
-              <p className="mt-1 text-[20px] font-semibold tracking-tight text-[#1D1D1F] tabular-nums">
+              <p className="mt-1 text-[20px] font-semibold tracking-tight text-[#102A43] tabular-nums">
                 98.4%
               </p>
             </div>
@@ -130,7 +130,7 @@ export default function EditorialHero({
                       <EyewearRenderer
                         shapeStyle={currentFrame.shapeStyle}
                         color={currentColor}
-                        lensTint="rgba(0, 113, 227, 0.10)"
+                        lensTint="rgba(36, 79, 120, 0.10)"
                         isTryOn={true}
                         className="w-full h-auto"
                       />
@@ -147,8 +147,8 @@ export default function EditorialHero({
                   className="flex items-center gap-2.5 rounded-full bg-white/78 px-4 py-2 backdrop-blur-2xl backdrop-saturate-150 border border-white/55 ring-1 ring-inset ring-white/60 shadow-[0_8px_32px_rgba(0,0,0,0.08)]"
                 >
                   <span className="relative flex h-2.5 w-2.5">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#0071E3] opacity-75" />
-                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-gradient-to-r from-[#0071E3] to-[#0D9488]" />
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#244F78] opacity-75" />
+                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-gradient-to-r from-[#244F78] to-[#4D6F8D]" />
                   </span>
 
                   <AnimatePresence mode="wait">
@@ -159,7 +159,7 @@ export default function EditorialHero({
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -4 }}
                         transition={{ duration: 0.2 }}
-                        className="text-[12px] font-medium text-[#1D1D1F]"
+                        className="text-[12px] font-medium text-[#102A43]"
                       >
                         Mendeteksi Pola Wajah...
                       </motion.span>
@@ -170,10 +170,10 @@ export default function EditorialHero({
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -4 }}
                         transition={{ duration: 0.2 }}
-                        className="flex items-center gap-1.5 text-[12px] font-semibold text-[#1D1D1F] tabular-nums"
+                        className="flex items-center gap-1.5 text-[12px] font-semibold text-[#102A43] tabular-nums"
                       >
                         <span>Oval • {currentFrame?.matchScore || 98}% Cocok</span>
-                        <CheckCircle2 className="h-3.5 w-3.5 text-[#0D9488]" />
+                        <CheckCircle2 className="h-3.5 w-3.5 text-[#4D6F8D]" />
                       </motion.span>
                     )}
                   </AnimatePresence>
@@ -183,19 +183,19 @@ export default function EditorialHero({
               {/* Subtle PD & Fit Telemetry Readout on Right Edge */}
               <div className="absolute right-4 top-1/2 -translate-y-1/2 z-20 hidden sm:flex flex-col gap-2 rounded-2xl bg-white/70 p-2.5 backdrop-blur-xl border border-white/50 shadow-sm text-right">
                 <div>
-                  <p className="text-[9px] font-semibold uppercase tracking-wider text-[#6E6E73]">
+                  <p className="text-[9px] font-semibold uppercase tracking-wider text-[#526579]">
                     PD Wajah
                   </p>
-                  <p className="text-[12px] font-semibold text-[#1D1D1F] tabular-nums">
+                  <p className="text-[12px] font-semibold text-[#102A43] tabular-nums">
                     62.5 mm
                   </p>
                 </div>
                 <div className="h-px bg-black/[0.06]" />
                 <div>
-                  <p className="text-[9px] font-semibold uppercase tracking-wider text-[#6E6E73]">
+                  <p className="text-[9px] font-semibold uppercase tracking-wider text-[#526579]">
                     Rasio
                   </p>
-                  <p className="text-[12px] font-semibold text-[#0D9488] tabular-nums">
+                  <p className="text-[12px] font-semibold text-[#4D6F8D] tabular-nums">
                     1 : 1.42
                   </p>
                 </div>
@@ -210,7 +210,7 @@ export default function EditorialHero({
                     className="flex items-center justify-between gap-3 rounded-[24px] bg-white/78 p-3.5 backdrop-blur-2xl backdrop-saturate-150 border border-white/55 ring-1 ring-inset ring-white/60 shadow-[0_12px_36px_rgba(0,0,0,0.10)]"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="flex h-12 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#F5F5F7] p-1.5 ring-1 ring-inset ring-black/[0.04]">
+                      <div className="flex h-12 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#F4F7FB] p-1.5 ring-1 ring-inset ring-black/[0.04]">
                         <EyewearRenderer
                           shapeStyle={currentFrame.shapeStyle}
                           color={currentColor}
@@ -220,14 +220,14 @@ export default function EditorialHero({
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-[10px] font-semibold uppercase tracking-wider text-[#0071E3]">
+                          <span className="text-[10px] font-semibold uppercase tracking-wider text-[#244F78]">
                             3D Preview Aktif
                           </span>
                         </div>
-                        <p className="truncate text-[14px] font-semibold tracking-tight text-[#1D1D1F]">
+                        <p className="truncate text-[14px] font-semibold tracking-tight text-[#102A43]">
                           {currentFrame.name}
                         </p>
-                        <p className="text-[12px] font-medium text-[#6E6E73] tabular-nums">
+                        <p className="text-[12px] font-medium text-[#526579] tabular-nums">
                           {formatRupiah(currentFrame.price)} • {currentFrame.dimensions}
                         </p>
                       </div>
@@ -244,8 +244,8 @@ export default function EditorialHero({
                             aria-label={`Preview ${item.name}`}
                             className={`h-2 rounded-full transition-all ${
                               activeHeroIdx === idx
-                                ? "w-5 bg-[#1D1D1F]"
-                                : "w-2 bg-[#1D1D1F]/25 hover:bg-[#1D1D1F]/45"
+                                ? "w-5 bg-[#102A43]"
+                                : "w-2 bg-[#102A43]/25 hover:bg-[#102A43]/45"
                             }`}
                           />
                         ))}
@@ -255,7 +255,7 @@ export default function EditorialHero({
                         type="button"
                         whileTap={{ scale: 0.96 }}
                         onClick={() => onTryFrame?.(currentFrame)}
-                        className="flex h-9 items-center gap-1.5 rounded-full bg-[#1D1D1F] px-3.5 text-[12px] font-medium text-white shadow-sm hover:bg-[#2C2C2E]"
+                        className="flex h-9 items-center gap-1.5 rounded-full bg-[#102A43] px-3.5 text-[12px] font-medium text-white shadow-sm hover:bg-[#0B1F33]"
                       >
                         <Box className="h-3.5 w-3.5 stroke-[1.8]" />
                         <span>Buka Studio</span>

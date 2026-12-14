@@ -31,6 +31,7 @@ const VALID_FACE_SHAPES = new Set(["OVAL", "ROUND", "SQUARE", "HEART", "OBLONG"]
 
 // Legacy mock ID aliases so URLs like ?edit=pure-air-oval resolve cleanly to MySQL SKUs
 const LEGACY_MOCK_ID_TO_SKU = {
+  "kejora-crown-panto": "OPT-PNT-001",
   "aether-panto": "OPT-PNT-001",
   "lumina-square": "OPT-REC-002",
   "halo-round": "OPT-RND-003",
@@ -120,7 +121,7 @@ async function handleUpdateOrUpsertFrame(request, context) {
       formData.get("brand") ||
         existing?.brand ||
         mockTemplate?.series ||
-        "Aether Studio"
+        "Kejora Studio"
     ).trim();
     const description = String(
       formData.get("description") ||

@@ -16,9 +16,9 @@ const inter = Inter({
 });
 
 export const metadata = {
-  title: "OPTIK SPATIAL — Katalog Frame & 3D Virtual Try-On",
+  title: "KEJORA OPTIK — Katalog Frame & 3D Virtual Try-On",
   description:
-    "Pengalaman fitting kacamata presisi tinggi dengan 3D AR Fitting & AI Face Landmark Tracking bergaya Spatial UI.",
+    "Kejora Optik menghadirkan fitting kacamata presisi dengan 3D Virtual Try-On dan AI Face Landmark Tracking.",
 };
 
 export default function RootLayout({ children }) {
@@ -27,7 +27,7 @@ export default function RootLayout({ children }) {
       lang="id"
       className={`${plusJakarta.variable} ${inter.variable} h-full scroll-smooth antialiased`}
     >
-      <body className="min-h-full bg-[#F5F5F7] text-[#1D1D1F] selection:bg-[#0071E3]/15 selection:text-[#0071E3]">
+      <body className="min-h-full bg-[#F4F7FB] text-[#102A43] selection:bg-[#244F78]/15 selection:text-[#244F78]">
         {children}
       </body>
     </html>

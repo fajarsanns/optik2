@@ -65,7 +65,7 @@ export default function AdminFramesPage() {
   const [form, setForm] = useState({
     name: "",
     sku: "",
-    brand: "Aether Studio",
+    brand: "Kejora Studio",
     price: "650000",
     stock: "20",
     material: "ACETATE",
@@ -121,7 +121,7 @@ export default function AdminFramesPage() {
     setForm({
       name: frame.name || "",
       sku: frame.sku || "",
-      brand: frame.brand || frame.series || "Aether Studio",
+      brand: frame.brand || frame.series || "Kejora Studio",
       price: String(frame.price ?? 0),
       stock: String(frame.stock ?? 0),
       material: frame.materialEnum || "ACETATE",
@@ -161,7 +161,7 @@ export default function AdminFramesPage() {
     setForm({
       name: "",
       sku: "",
-      brand: "Aether Studio",
+      brand: "Kejora Studio",
       price: "650000",
       stock: "20",
       material: "ACETATE",
@@ -190,6 +190,7 @@ export default function AdminFramesPage() {
         setFramesList(json.data);
         if (autoEditId) {
           const legacySkuMap = {
+            "kejora-crown-panto": "OPT-PNT-001",
             "aether-panto": "OPT-PNT-001",
             "lumina-square": "OPT-REC-002",
             "halo-round": "OPT-RND-003",
@@ -434,20 +435,20 @@ export default function AdminFramesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F5F7] text-[#1D1D1F] pb-16">
+    <div className="min-h-screen bg-[#F4F7FB] text-[#102A43] pb-16">
       {/* Top Floating Navigation Bar */}
       <header className="sticky top-4 z-40 px-4 sm:px-6">
         <nav className="mx-auto flex max-w-5xl items-center justify-between gap-3 rounded-full bg-white/75 px-3 py-2 backdrop-blur-2xl backdrop-saturate-150 border border-white/50 ring-1 ring-inset ring-white/50 shadow-[0_8px_32px_rgba(0,0,0,0.08)]">
           <Link
             href="/"
-            className="flex items-center gap-2 rounded-full bg-[#1D1D1F]/[0.05] px-3.5 py-1.5 text-[13px] font-medium text-[#1D1D1F] transition-colors hover:bg-[#1D1D1F]/[0.1]"
+            className="flex items-center gap-2 rounded-full bg-[#102A43]/[0.05] px-3.5 py-1.5 text-[13px] font-medium text-[#102A43] transition-colors hover:bg-[#102A43]/[0.1]"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>Kembali ke Katalog</span>
           </Link>
 
           <div className="hidden sm:flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#1D1D1F] text-white">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#102A43] text-white">
               <Glasses className="h-3.5 w-3.5" />
             </span>
             <span className="text-[13px] font-semibold tracking-tight">
@@ -457,9 +458,9 @@ export default function AdminFramesPage() {
 
           <Link
             href="/?tryOn=open"
-            className="flex h-9 items-center gap-2 rounded-full bg-[#1D1D1F] px-4 text-[13px] font-medium text-white shadow-[0_4px_14px_rgba(29,29,31,0.2)] hover:bg-[#2C2C2E]"
+            className="flex h-9 items-center gap-2 rounded-full bg-[#102A43] px-4 text-[13px] font-medium text-white shadow-[0_4px_14px_rgba(29,29,31,0.2)] hover:bg-[#0B1F33]"
           >
-            <ScanFace className="h-4 w-4 text-[#38BDF8]" />
+            <ScanFace className="h-4 w-4 text-[#AFC8DF]" />
             <span>3D Try-On</span>
           </Link>
         </nav>
@@ -469,13 +470,13 @@ export default function AdminFramesPage() {
         {/* Editorial Heading */}
         <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0071E3]">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#244F78]">
               CATALOG & 3D ASSET PIPELINE
             </p>
-            <h1 className="mt-1.5 text-3xl sm:text-4xl font-semibold tracking-tight text-[#1D1D1F]">
+            <h1 className="mt-1.5 text-3xl sm:text-4xl font-semibold tracking-tight text-[#102A43]">
               {editingFrame ? `Edit Frame: ${editingFrame.name}` : "Tambah & Kelola Frame 3D"}
             </h1>
-            <p className="mt-2 max-w-2xl text-[14px] text-[#6E6E73]">
+            <p className="mt-2 max-w-2xl text-[14px] text-[#526579]">
               {editingFrame
                 ? "Perbarui detail frame, kalibrasi 3D, atau unggah file .glb baru untuk menggantikan model lama."
                 : "Unggah model 3D .glb dari Tripo3D atau Meshy beserta detail produk, atau pilih frame di bawah untuk diedit."}
@@ -485,7 +486,7 @@ export default function AdminFramesPage() {
             <button
               type="button"
               onClick={cancelEditFrame}
-              className="self-start rounded-full bg-white px-4 py-2 text-[13px] font-medium text-[#1D1D1F] shadow-sm ring-1 ring-black/10 hover:bg-black/[0.04]"
+              className="self-start rounded-full bg-white px-4 py-2 text-[13px] font-medium text-[#102A43] shadow-sm ring-1 ring-black/10 hover:bg-black/[0.04]"
             >
               Batal Edit • Mode Tambah Baru
             </button>
@@ -529,12 +530,12 @@ export default function AdminFramesPage() {
                     <CheckCircle2 className="h-5 w-5" />
                   </span>
                   <div>
-                    <h2 className="text-[16px] font-semibold text-[#1D1D1F]">
+                    <h2 className="text-[16px] font-semibold text-[#102A43]">
                       {createdFrame.name} berhasil dipublikasikan!
                     </h2>
-                    <p className="mt-0.5 text-[13px] text-[#6E6E73] tabular-nums">
+                    <p className="mt-0.5 text-[13px] text-[#526579] tabular-nums">
                       SKU: {createdFrame.sku} • {formatRupiah(createdFrame.price)} • Model:{" "}
-                      <span className="font-medium text-[#1D1D1F]">
+                      <span className="font-medium text-[#102A43]">
                         {createdFrame.model3dUrl}
                       </span>
                     </p>
@@ -544,15 +545,15 @@ export default function AdminFramesPage() {
                 <div className="flex flex-wrap items-center gap-2.5">
                   <Link
                     href="/"
-                    className="rounded-full bg-[#1D1D1F]/[0.06] px-4 py-2 text-[13px] font-medium text-[#1D1D1F] hover:bg-[#1D1D1F]/[0.11]"
+                    className="rounded-full bg-[#102A43]/[0.06] px-4 py-2 text-[13px] font-medium text-[#102A43] hover:bg-[#102A43]/[0.11]"
                   >
                     Lihat di Katalog
                   </Link>
                   <Link
                     href={`/?tryOn=${encodeURIComponent(createdFrame.slug || createdFrame.id)}`}
-                    className="flex items-center gap-2 rounded-full bg-[#1D1D1F] px-4 py-2 text-[13px] font-medium text-white shadow-sm hover:bg-[#2C2C2E]"
+                    className="flex items-center gap-2 rounded-full bg-[#102A43] px-4 py-2 text-[13px] font-medium text-white shadow-sm hover:bg-[#0B1F33]"
                   >
-                    <ScanFace className="h-4 w-4 text-[#38BDF8]" />
+                    <ScanFace className="h-4 w-4 text-[#AFC8DF]" />
                     <span>Coba di 3D Virtual Try-On</span>
                   </Link>
                 </div>
@@ -586,13 +587,13 @@ export default function AdminFramesPage() {
           {/* Left Column: Product Information */}
           <div className="lg:col-span-7 space-y-6">
             <div className="rounded-[24px] bg-white p-6 shadow-[0_8px_32px_rgba(0,0,0,0.05)] ring-1 ring-black/[0.04]">
-              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[#6E6E73]">
+              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[#526579]">
                 Informasi Produk
               </h2>
 
               <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="sm:col-span-2">
-                  <label className="mb-1.5 block text-[12px] font-medium text-[#1D1D1F]">
+                  <label className="mb-1.5 block text-[12px] font-medium text-[#102A43]">
                     Nama Frame <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -601,12 +602,12 @@ export default function AdminFramesPage() {
                     value={form.name}
                     onChange={(e) => handleFieldChange("name", e.target.value)}
                     placeholder="Contoh: Halo Wire 47 Titanium"
-                    className="w-full rounded-xl border border-black/10 bg-[#F5F5F7]/60 px-3.5 py-2.5 text-[14px] text-[#1D1D1F] placeholder:text-[#8E8E93] focus:border-[#0071E3] focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-black/10 bg-[#F4F7FB]/60 px-3.5 py-2.5 text-[14px] text-[#102A43] placeholder:text-[#8E8E93] focus:border-[#244F78] focus:bg-white focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-[12px] font-medium text-[#1D1D1F]">
+                  <label className="mb-1.5 block text-[12px] font-medium text-[#102A43]">
                     SKU Unik <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -615,12 +616,12 @@ export default function AdminFramesPage() {
                     value={form.sku}
                     onChange={(e) => handleFieldChange("sku", e.target.value)}
                     placeholder="OPT-NEW-009"
-                    className="w-full rounded-xl border border-black/10 bg-[#F5F5F7]/60 px-3.5 py-2.5 text-[14px] uppercase text-[#1D1D1F] placeholder:text-[#8E8E93] focus:border-[#0071E3] focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-black/10 bg-[#F4F7FB]/60 px-3.5 py-2.5 text-[14px] uppercase text-[#102A43] placeholder:text-[#8E8E93] focus:border-[#244F78] focus:bg-white focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-[12px] font-medium text-[#1D1D1F]">
+                  <label className="mb-1.5 block text-[12px] font-medium text-[#102A43]">
                     Brand / Seri <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -629,12 +630,12 @@ export default function AdminFramesPage() {
                     value={form.brand}
                     onChange={(e) => handleFieldChange("brand", e.target.value)}
                     placeholder="Kyoto Titanium"
-                    className="w-full rounded-xl border border-black/10 bg-[#F5F5F7]/60 px-3.5 py-2.5 text-[14px] text-[#1D1D1F] placeholder:text-[#8E8E93] focus:border-[#0071E3] focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-black/10 bg-[#F4F7FB]/60 px-3.5 py-2.5 text-[14px] text-[#102A43] placeholder:text-[#8E8E93] focus:border-[#244F78] focus:bg-white focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-[12px] font-medium text-[#1D1D1F]">
+                  <label className="mb-1.5 block text-[12px] font-medium text-[#102A43]">
                     Harga (Rp) <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -644,12 +645,12 @@ export default function AdminFramesPage() {
                     required
                     value={form.price}
                     onChange={(e) => handleFieldChange("price", e.target.value)}
-                    className="w-full rounded-xl border border-black/10 bg-[#F5F5F7]/60 px-3.5 py-2.5 text-[14px] tabular-nums text-[#1D1D1F] focus:border-[#0071E3] focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-black/10 bg-[#F4F7FB]/60 px-3.5 py-2.5 text-[14px] tabular-nums text-[#102A43] focus:border-[#244F78] focus:bg-white focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-[12px] font-medium text-[#1D1D1F]">
+                  <label className="mb-1.5 block text-[12px] font-medium text-[#102A43]">
                     Stok Awal
                   </label>
                   <input
@@ -657,18 +658,18 @@ export default function AdminFramesPage() {
                     min="0"
                     value={form.stock}
                     onChange={(e) => handleFieldChange("stock", e.target.value)}
-                    className="w-full rounded-xl border border-black/10 bg-[#F5F5F7]/60 px-3.5 py-2.5 text-[14px] tabular-nums text-[#1D1D1F] focus:border-[#0071E3] focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-black/10 bg-[#F4F7FB]/60 px-3.5 py-2.5 text-[14px] tabular-nums text-[#102A43] focus:border-[#244F78] focus:bg-white focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-[12px] font-medium text-[#1D1D1F]">
+                  <label className="mb-1.5 block text-[12px] font-medium text-[#102A43]">
                     Material
                   </label>
                   <select
                     value={form.material}
                     onChange={(e) => handleFieldChange("material", e.target.value)}
-                    className="w-full rounded-xl border border-black/10 bg-[#F5F5F7]/60 px-3.5 py-2.5 text-[14px] text-[#1D1D1F] focus:border-[#0071E3] focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-black/10 bg-[#F4F7FB]/60 px-3.5 py-2.5 text-[14px] text-[#102A43] focus:border-[#244F78] focus:bg-white focus:outline-none"
                   >
                     {MATERIAL_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -679,13 +680,13 @@ export default function AdminFramesPage() {
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-[12px] font-medium text-[#1D1D1F]">
+                  <label className="mb-1.5 block text-[12px] font-medium text-[#102A43]">
                     Gaya Frame
                   </label>
                   <select
                     value={form.frameStyle}
                     onChange={(e) => handleFieldChange("frameStyle", e.target.value)}
-                    className="w-full rounded-xl border border-black/10 bg-[#F5F5F7]/60 px-3.5 py-2.5 text-[14px] text-[#1D1D1F] focus:border-[#0071E3] focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-black/10 bg-[#F4F7FB]/60 px-3.5 py-2.5 text-[14px] text-[#102A43] focus:border-[#244F78] focus:bg-white focus:outline-none"
                   >
                     {STYLE_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -696,7 +697,7 @@ export default function AdminFramesPage() {
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="mb-1.5 block text-[12px] font-medium text-[#1D1D1F]">
+                  <label className="mb-1.5 block text-[12px] font-medium text-[#102A43]">
                     Gender
                   </label>
                   <div className="grid grid-cols-4 gap-2">
@@ -710,8 +711,8 @@ export default function AdminFramesPage() {
                           className={cn(
                             "rounded-full py-2 text-[12px] font-medium transition-all",
                             active
-                              ? "bg-[#1D1D1F] text-white shadow-sm"
-                              : "bg-[#F5F5F7] text-[#6E6E73] hover:text-[#1D1D1F]"
+                              ? "bg-[#102A43] text-white shadow-sm"
+                              : "bg-[#F4F7FB] text-[#526579] hover:text-[#102A43]"
                           )}
                         >
                           {opt.label}
@@ -722,7 +723,7 @@ export default function AdminFramesPage() {
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="mb-1.5 block text-[12px] font-medium text-[#1D1D1F]">
+                  <label className="mb-1.5 block text-[12px] font-medium text-[#102A43]">
                     Deskripsi Frame
                   </label>
                   <textarea
@@ -730,7 +731,7 @@ export default function AdminFramesPage() {
                     value={form.description}
                     onChange={(e) => handleFieldChange("description", e.target.value)}
                     placeholder="Ceritakan karakter desain, kenyamanan nosepad, atau keunggulan material frame ini..."
-                    className="w-full rounded-xl border border-black/10 bg-[#F5F5F7]/60 px-3.5 py-2.5 text-[14px] text-[#1D1D1F] placeholder:text-[#8E8E93] focus:border-[#0071E3] focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-black/10 bg-[#F4F7FB]/60 px-3.5 py-2.5 text-[14px] text-[#102A43] placeholder:text-[#8E8E93] focus:border-[#244F78] focus:bg-white focus:outline-none"
                   />
                 </div>
               </div>
@@ -738,12 +739,12 @@ export default function AdminFramesPage() {
 
             {/* Face Shape & Color Swatches Card */}
             <div className="rounded-[24px] bg-white p-6 shadow-[0_8px_32px_rgba(0,0,0,0.05)] ring-1 ring-black/[0.04]">
-              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[#6E6E73]">
+              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[#526579]">
                 Rekomendasi Bentuk Wajah & Warna
               </h2>
 
               <div className="mt-4">
-                <label className="mb-2 block text-[12px] font-medium text-[#1D1D1F]">
+                <label className="mb-2 block text-[12px] font-medium text-[#102A43]">
                   Bentuk Wajah yang Cocok
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -757,8 +758,8 @@ export default function AdminFramesPage() {
                         className={cn(
                           "rounded-full px-3.5 py-1.5 text-[12px] font-medium transition-all",
                           active
-                            ? "bg-gradient-to-r from-[#0071E3] to-[#0D9488] text-white shadow-sm"
-                            : "bg-[#F5F5F7] text-[#6E6E73] hover:text-[#1D1D1F]"
+                            ? "bg-gradient-to-r from-[#244F78] to-[#4D6F8D] text-white shadow-sm"
+                            : "bg-[#F4F7FB] text-[#526579] hover:text-[#102A43]"
                         )}
                       >
                         {chip.label}
@@ -769,7 +770,7 @@ export default function AdminFramesPage() {
               </div>
 
               <div className="mt-5 border-t border-black/[0.06] pt-4">
-                <label className="mb-2 block text-[12px] font-medium text-[#1D1D1F]">
+                <label className="mb-2 block text-[12px] font-medium text-[#102A43]">
                   Pilihan Warna Swatch
                 </label>
                 <div className="flex flex-wrap items-center gap-2.5">
@@ -785,8 +786,8 @@ export default function AdminFramesPage() {
                         className={cn(
                           "flex items-center gap-2 rounded-full border px-3 py-1.5 text-[12px] font-medium transition-all",
                           active
-                            ? "border-[#1D1D1F] bg-[#1D1D1F]/[0.05] text-[#1D1D1F]"
-                            : "border-black/10 bg-white text-[#6E6E73]"
+                            ? "border-[#102A43] bg-[#102A43]/[0.05] text-[#102A43]"
+                            : "border-black/10 bg-white text-[#526579]"
                         )}
                       >
                         <span
@@ -813,12 +814,12 @@ export default function AdminFramesPage() {
                     value={customColorName}
                     onChange={(e) => setCustomColorName(e.target.value)}
                     placeholder="Nama warna (mis. Rose Gold)"
-                    className="flex-1 min-w-[160px] rounded-xl border border-black/10 bg-[#F5F5F7]/60 px-3 py-1.5 text-[13px] text-[#1D1D1F] placeholder:text-[#8E8E93] focus:border-[#0071E3] focus:bg-white focus:outline-none"
+                    className="flex-1 min-w-[160px] rounded-xl border border-black/10 bg-[#F4F7FB]/60 px-3 py-1.5 text-[13px] text-[#102A43] placeholder:text-[#8E8E93] focus:border-[#244F78] focus:bg-white focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={handleAddCustomColor}
-                    className="flex items-center gap-1 rounded-full bg-[#1D1D1F]/[0.07] px-3.5 py-2 text-[12px] font-medium text-[#1D1D1F] hover:bg-[#1D1D1F]/[0.12]"
+                    className="flex items-center gap-1 rounded-full bg-[#102A43]/[0.07] px-3.5 py-2 text-[12px] font-medium text-[#102A43] hover:bg-[#102A43]/[0.12]"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>Tambah Warna</span>
@@ -833,10 +834,10 @@ export default function AdminFramesPage() {
             {/* .glb 3D Model Upload Card */}
             <div className="rounded-[24px] bg-white p-6 shadow-[0_8px_32px_rgba(0,0,0,0.05)] ring-1 ring-black/[0.04]">
               <div className="flex items-center justify-between">
-                <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[#6E6E73]">
+                <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[#526579]">
                   Aset Model 3D (.GLB) <span className="text-red-500">*</span>
                 </h2>
-                <span className="rounded-full bg-[#0071E3]/10 px-2.5 py-0.5 text-[10px] font-semibold text-[#0071E3]">
+                <span className="rounded-full bg-[#244F78]/10 px-2.5 py-0.5 text-[10px] font-semibold text-[#244F78]">
                   Tripo3D / Meshy
                 </span>
               </div>
@@ -857,10 +858,10 @@ export default function AdminFramesPage() {
                 className={cn(
                   "mt-3 flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 text-center transition-all",
                   isDraggingGlb
-                    ? "border-[#0071E3] bg-[#0071E3]/[0.05]"
+                    ? "border-[#244F78] bg-[#244F78]/[0.05]"
                     : modelFile
                       ? "border-emerald-500/50 bg-emerald-500/[0.04]"
-                      : "border-black/15 bg-[#F5F5F7]/60 hover:border-[#1D1D1F]/40"
+                      : "border-black/15 bg-[#F4F7FB]/60 hover:border-[#102A43]/40"
                 )}
               >
                 <input
@@ -876,10 +877,10 @@ export default function AdminFramesPage() {
                     <span className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600">
                       <Box className="h-5 w-5" />
                     </span>
-                    <p className="mt-2.5 text-[13px] font-semibold text-[#1D1D1F] break-all">
+                    <p className="mt-2.5 text-[13px] font-semibold text-[#102A43] break-all">
                       {modelFile.name}
                     </p>
-                    <p className="mt-0.5 text-[12px] text-[#6E6E73] tabular-nums">
+                    <p className="mt-0.5 text-[12px] text-[#526579] tabular-nums">
                       {(modelFile.size / (1024 * 1024)).toFixed(2)} MB • Siap diunggah ke /models/
                     </p>
                     <button
@@ -888,7 +889,7 @@ export default function AdminFramesPage() {
                         e.stopPropagation();
                         setModelFile(null);
                       }}
-                      className="mt-3 flex items-center gap-1 rounded-full bg-black/[0.06] px-3 py-1 text-[11px] font-medium text-[#1D1D1F] hover:bg-black/[0.12]"
+                      className="mt-3 flex items-center gap-1 rounded-full bg-black/[0.06] px-3 py-1 text-[11px] font-medium text-[#102A43] hover:bg-black/[0.12]"
                     >
                       <Trash2 className="h-3 w-3" />
                       <span>Ganti File</span>
@@ -896,14 +897,14 @@ export default function AdminFramesPage() {
                   </>
                 ) : (
                   <>
-                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#1D1D1F] shadow-sm ring-1 ring-black/[0.06]">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#102A43] shadow-sm ring-1 ring-black/[0.06]">
                       <UploadCloud className="h-5 w-5" />
                     </span>
-                    <p className="mt-2.5 text-[13px] font-medium text-[#1D1D1F]">
+                    <p className="mt-2.5 text-[13px] font-medium text-[#102A43]">
                       Klik atau tarik file <span className="font-semibold">.glb</span> ke sini
                     </p>
-                    <p className="mt-1 text-[11px] text-[#6E6E73]">
-                      Otomatis tersimpan ke <code className="text-[#1D1D1F]">public/models/</code>
+                    <p className="mt-1 text-[11px] text-[#526579]">
+                      Otomatis tersimpan ke <code className="text-[#102A43]">public/models/</code>
                     </p>
                   </>
                 )}
@@ -911,12 +912,12 @@ export default function AdminFramesPage() {
 
               {/* Optional Thumbnail Upload */}
               <div className="mt-5">
-                <label className="mb-2 block text-[12px] font-medium text-[#1D1D1F]">
+                <label className="mb-2 block text-[12px] font-medium text-[#102A43]">
                   Foto Thumbnail (Opsional)
                 </label>
                 <div
                   onClick={() => thumbInputRef.current?.click()}
-                  className="flex cursor-pointer items-center gap-3.5 rounded-2xl border border-black/10 bg-[#F5F5F7]/60 p-3 transition-colors hover:bg-[#F5F5F7]"
+                  className="flex cursor-pointer items-center gap-3.5 rounded-2xl border border-black/10 bg-[#F4F7FB]/60 p-3 transition-colors hover:bg-[#F4F7FB]"
                 >
                   <input
                     ref={thumbInputRef}
@@ -932,15 +933,15 @@ export default function AdminFramesPage() {
                       className="h-14 w-14 rounded-xl object-cover ring-1 ring-black/10"
                     />
                   ) : (
-                    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white text-[#6E6E73] ring-1 ring-black/[0.06]">
+                    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white text-[#526579] ring-1 ring-black/[0.06]">
                       <ImagePlus className="h-5 w-5" />
                     </span>
                   )}
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13px] font-medium text-[#1D1D1F]">
+                    <p className="truncate text-[13px] font-medium text-[#102A43]">
                       {thumbnailFile ? thumbnailFile.name : "Pilih foto produk (.jpg / .png / .webp)"}
                     </p>
-                    <p className="text-[11px] text-[#6E6E73]">
+                    <p className="text-[11px] text-[#526579]">
                       {thumbnailFile
                         ? `${(thumbnailFile.size / 1024).toFixed(0)} KB • Disimpan ke public/images/`
                         : "Opsional — klik untuk memilih gambar"}
@@ -958,12 +959,12 @@ export default function AdminFramesPage() {
                 className="flex w-full items-center justify-between text-left"
               >
                 <div className="flex items-center gap-2">
-                  <SlidersHorizontal className="h-4 w-4 text-[#6E6E73]" />
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6E6E73]">
+                  <SlidersHorizontal className="h-4 w-4 text-[#526579]" />
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#526579]">
                     Kalibrasi 3D Awal (Opsional)
                   </span>
                 </div>
-                <span className="text-[12px] font-medium text-[#0071E3]">
+                <span className="text-[12px] font-medium text-[#244F78]">
                   {showCalibration ? "Sembunyikan" : "Atur"}
                 </span>
               </button>
@@ -978,7 +979,7 @@ export default function AdminFramesPage() {
                     { key: "offsetZ", label: "Offset Z", step: "0.01" },
                   ].map((item) => (
                     <div key={item.key}>
-                      <label className="mb-1 block text-[11px] font-medium text-[#6E6E73]">
+                      <label className="mb-1 block text-[11px] font-medium text-[#526579]">
                         {item.label}
                       </label>
                       <input
@@ -986,7 +987,7 @@ export default function AdminFramesPage() {
                         step={item.step}
                         value={form[item.key]}
                         onChange={(e) => handleFieldChange(item.key, e.target.value)}
-                        className="w-full rounded-xl border border-black/10 bg-[#F5F5F7]/60 px-3 py-2 text-[13px] tabular-nums text-[#1D1D1F] focus:border-[#0071E3] focus:bg-white focus:outline-none"
+                        className="w-full rounded-xl border border-black/10 bg-[#F4F7FB]/60 px-3 py-2 text-[13px] tabular-nums text-[#102A43] focus:border-[#244F78] focus:bg-white focus:outline-none"
                       />
                     </div>
                   ))}
@@ -998,7 +999,7 @@ export default function AdminFramesPage() {
                 disabled={submitting}
                 whileTap={{ scale: 0.98 }}
                 transition={SPRING_TRANSITION}
-                className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#1D1D1F] px-6 py-3.5 text-[14px] font-semibold text-white shadow-[0_6px_20px_rgba(29,29,31,0.22)] transition-colors hover:bg-[#2C2C2E] disabled:opacity-60"
+                className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#102A43] px-6 py-3.5 text-[14px] font-semibold text-white shadow-[0_6px_20px_rgba(29,29,31,0.22)] transition-colors hover:bg-[#0B1F33] disabled:opacity-60"
               >
                 {submitting ? (
                   <>
@@ -1007,7 +1008,7 @@ export default function AdminFramesPage() {
                   </>
                 ) : (
                   <>
-                    <UploadCloud className="h-4 w-4 text-[#38BDF8]" />
+                    <UploadCloud className="h-4 w-4 text-[#AFC8DF]" />
                     <span>
                       {editingFrame ? "Simpan Perubahan" : "Simpan & Publikasikan Frame"}
                     </span>
@@ -1016,9 +1017,9 @@ export default function AdminFramesPage() {
               </motion.button>
 
               {editingFrame && !modelFile && (
-                <p className="mt-2.5 text-center text-[11px] text-[#6E6E73]">
+                <p className="mt-2.5 text-center text-[11px] text-[#526579]">
                   Model 3D saat ini:{" "}
-                  <span className="font-semibold text-[#1D1D1F]">
+                  <span className="font-semibold text-[#102A43]">
                     {(editingFrame.model3dUrl || editingFrame.modelUrl || "").split("/").pop()}
                   </span>{" "}
                   (biarkan kosong jika tidak ingin mengganti)
@@ -1032,22 +1033,22 @@ export default function AdminFramesPage() {
         <section className="mt-10 rounded-[24px] bg-white p-6 shadow-[0_8px_32px_rgba(0,0,0,0.05)] ring-1 ring-black/[0.04]">
           <div className="flex items-center justify-between gap-3 border-b border-black/[0.06] pb-4">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0071E3]">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#244F78]">
                 INVENTARIS DATABASE MYSQL
               </p>
-              <h2 className="mt-0.5 text-[18px] font-semibold tracking-tight text-[#1D1D1F]">
+              <h2 className="mt-0.5 text-[18px] font-semibold tracking-tight text-[#102A43]">
                 Daftar Seluruh Frame ({framesList.length})
               </h2>
             </div>
           </div>
 
           {loadingList ? (
-            <div className="flex items-center justify-center py-10 text-[13px] text-[#6E6E73]">
+            <div className="flex items-center justify-center py-10 text-[13px] text-[#526579]">
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               Memuat daftar frame...
             </div>
           ) : framesList.length === 0 ? (
-            <p className="py-10 text-center text-[13px] text-[#6E6E73]">
+            <p className="py-10 text-center text-[13px] text-[#526579]">
               Belum ada frame di database. Silakan tambahkan frame baru melalui form di atas.
             </p>
           ) : (
@@ -1062,23 +1063,23 @@ export default function AdminFramesPage() {
                     key={item.id || item.sku}
                     className={cn(
                       "flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-3.5 px-3 rounded-2xl transition-colors",
-                      isBeingEdited ? "bg-[#0071E3]/[0.06]" : "hover:bg-[#F5F5F7]/70"
+                      isBeingEdited ? "bg-[#244F78]/[0.06]" : "hover:bg-[#F4F7FB]/70"
                     )}
                   >
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-[14px] font-semibold text-[#1D1D1F]">
+                        <span className="text-[14px] font-semibold text-[#102A43]">
                           {item.name}
                         </span>
-                        <span className="rounded-full bg-[#F5F5F7] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#6E6E73] ring-1 ring-black/[0.05]">
+                        <span className="rounded-full bg-[#F4F7FB] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#526579] ring-1 ring-black/[0.05]">
                           {item.sku}
                         </span>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#0071E3]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#0071E3]">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#244F78]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#244F78]">
                           <Box className="h-3 w-3" />
                           <span className="truncate max-w-[220px]">{glbName}</span>
                         </span>
                       </div>
-                      <p className="mt-1 text-[12px] text-[#6E6E73] tabular-nums">
+                      <p className="mt-1 text-[12px] text-[#526579] tabular-nums">
                         {item.brand || item.series} • {formatRupiah(item.price)} • Stok:{" "}
                         {item.stock ?? 0} • {item.frameStyle || item.shapeStyle}
                       </p>
@@ -1088,7 +1089,7 @@ export default function AdminFramesPage() {
                       <button
                         type="button"
                         onClick={() => startEditFrame(item)}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F5F7] px-3.5 py-1.5 text-[12px] font-semibold text-[#1D1D1F] ring-1 ring-black/[0.06] hover:bg-[#1D1D1F] hover:text-white transition-colors"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F7FB] px-3.5 py-1.5 text-[12px] font-semibold text-[#102A43] ring-1 ring-black/[0.06] hover:bg-[#102A43] hover:text-white transition-colors"
                       >
                         <Pencil className="h-3.5 w-3.5" />
                         <span>Edit</span>

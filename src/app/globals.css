@@ -1,25 +1,25 @@
 @import "tailwindcss";
 
 :root {
-  --canvas: #F5F5F7;
+  --canvas: #F4F7FB;
   --surface: #FFFFFF;
-  --obsidian: #1D1D1F;
-  --ink-secondary: #6E6E73;
-  --ink-tertiary: #86868B;
-  --sapphire: #0071E3;
-  --teal: #0D9488;
+  --navy: #102A43;
+  --ink-secondary: #526579;
+  --ink-tertiary: #75889C;
+  --navy-accent: #244F78;
+  --blue-gray: #4D6F8D;
 }
 
 @theme inline {
   --color-background: var(--canvas);
-  --color-foreground: var(--obsidian);
+  --color-foreground: var(--navy);
   --font-sans: var(--font-jakarta), var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 @layer base {
   body {
-    background-color: #F5F5F7;
-    color: #1D1D1F;
+    background-color: #F4F7FB;
+    color: #102A43;
     font-family: var(--font-jakarta), var(--font-inter), -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     overflow-x: hidden;
@@ -28,11 +28,11 @@
 
 /* Subtle Apple Store studio canvas grain & ambient lighting */
 .studio-canvas {
-  background-color: #F5F5F7;
+  background-color: #F4F7FB;
   background-image:
     radial-gradient(at 50% 0%, rgba(255, 255, 255, 0.92) 0px, transparent 58%),
-    radial-gradient(at 85% 12%, rgba(0, 113, 227, 0.035) 0px, transparent 45%),
-    radial-gradient(at 15% 18%, rgba(13, 148, 136, 0.03) 0px, transparent 45%);
+    radial-gradient(at 85% 12%, rgba(36, 79, 120, 0.035) 0px, transparent 45%),
+    radial-gradient(at 15% 18%, rgba(77, 111, 141, 0.03) 0px, transparent 45%);
 }
 
 /* Apple Liquid / Frosted Glass utility */
@@ -45,7 +45,7 @@
 }
 
 .liquid-glass-dark {
-  background: rgba(23, 23, 25, 0.72);
+  background: rgba(11, 31, 51, 0.82);
   backdrop-filter: blur(24px) saturate(160%);
   -webkit-backdrop-filter: blur(24px) saturate(160%);
   border: 1px solid rgba(255, 255, 255, 0.16);
@@ -67,7 +67,7 @@ input[type="range"].ios-slider {
   appearance: none;
   height: 6px;
   border-radius: 9999px;
-  background: rgba(29, 29, 31, 0.12);
+  background: rgba(16, 42, 67, 0.12);
   outline: none;
 }
 

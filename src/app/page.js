@@ -209,21 +209,21 @@ export default function HomePage() {
         >
           <div className="mb-8 flex flex-col gap-3">
             <div className="flex items-center gap-2.5">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0071E3]">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#244F78]">
                 Koleksi Optik 2026
               </span>
               {catalogSource !== "loading" && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[10px] font-semibold text-[#6E6E73] ring-1 ring-black/[0.06]">
-                  <Database className="h-2.5 w-2.5 text-[#0D9488]" />
+                <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[10px] font-semibold text-[#526579] ring-1 ring-black/[0.06]">
+                  <Database className="h-2.5 w-2.5 text-[#4D6F8D]" />
                   {catalogSource === "mysql" ? "MySQL Prisma" : "Mode Fallback"}
                 </span>
               )}
             </div>
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-              <h2 className="text-[28px] sm:text-[36px] font-semibold tracking-[-0.025em] text-[#1D1D1F] leading-tight">
+              <h2 className="text-[28px] sm:text-[36px] font-semibold tracking-[-0.025em] text-[#102A43] leading-tight">
                 Dikalibrasi untuk Anatomi Wajah Anda.
               </h2>
-              <p className="max-w-md text-[14px] text-[#6E6E73]">
+              <p className="max-w-md text-[14px] text-[#526579]">
                 Pilih bentuk wajah untuk menyaring siluet titanium & bio-acetate,
                 atau ketuk kartu untuk mencoba langsung di kamera 3D.
               </p>
@@ -262,13 +262,13 @@ export default function HomePage() {
         >
           <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0D9488]">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#4D6F8D]">
                 Spatial Camera Experience
               </span>
-              <h2 className="mt-1.5 text-[28px] sm:text-[36px] font-semibold tracking-[-0.025em] text-[#1D1D1F]">
+              <h2 className="mt-1.5 text-[28px] sm:text-[36px] font-semibold tracking-[-0.025em] text-[#102A43]">
                 Studio 3D Virtual Try-On.
               </h2>
-              <p className="mt-1.5 max-w-xl text-[14px] text-[#6E6E73]">
+              <p className="mt-1.5 max-w-xl text-[14px] text-[#526579]">
                 Geser dial kacamata di bagian bawah layaknya kamera iOS, ketuk kapsul status AI
                 di atas untuk membaca rasio biometrik wajah, atau sesuaikan posisi hidung & lensa.
               </p>
@@ -277,11 +277,11 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => setTryOnModalOpen(true)}
-              className="self-start sm:self-auto inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-[13px] font-medium text-[#1D1D1F] shadow-sm ring-1 ring-black/[0.08] hover:bg-white/80"
+              className="self-start sm:self-auto inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-[13px] font-medium text-[#102A43] shadow-sm ring-1 ring-black/[0.08] hover:bg-white/80"
             >
-              <ScanFace className="h-4 w-4 text-[#0071E3]" />
+              <ScanFace className="h-4 w-4 text-[#244F78]" />
               <span>Mode Layar Penuh</span>
-              <ArrowUpRight className="h-3.5 w-3.5 text-[#6E6E73]" />
+              <ArrowUpRight className="h-3.5 w-3.5 text-[#526579]" />
             </button>
           </div>
 
@@ -307,17 +307,17 @@ export default function HomePage() {
           <div className="rounded-[32px] bg-white p-6 sm:p-10 shadow-[0_8px_36px_rgba(0,0,0,0.04)] ring-1 ring-black/[0.05]">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-black/[0.06]">
               <div>
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#86868B]">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#75889C]">
                   Panduan Proporsi Optik
                 </span>
-                <h2 className="mt-1.5 text-[26px] sm:text-[32px] font-semibold tracking-[-0.025em] text-[#1D1D1F]">
+                <h2 className="mt-1.5 text-[26px] sm:text-[32px] font-semibold tracking-[-0.025em] text-[#102A43]">
                   Memahami Harmoni Bentuk Wajah & Dimensi Frame.
                 </h2>
               </div>
 
-              <div className="flex flex-wrap items-center gap-4 text-[12px] text-[#6E6E73]">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F5F7] px-3.5 py-1.5 font-medium text-[#1D1D1F] tabular-nums">
-                  <Ruler className="h-3.5 w-3.5 text-[#0071E3]" />
+              <div className="flex flex-wrap items-center gap-4 text-[12px] text-[#526579]">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F7FB] px-3.5 py-1.5 font-medium text-[#102A43] tabular-nums">
+                  <Ruler className="h-3.5 w-3.5 text-[#244F78]" />
                   48 □ 21 — 145 (Lensa • Bridge • Tangkai mm)
                 </span>
               </div>
@@ -327,27 +327,27 @@ export default function HomePage() {
               {FACE_GUIDE_CARDS.map((item) => (
                 <div
                   key={item.shape}
-                  className="flex flex-col justify-between rounded-[24px] bg-[#F5F5F7] p-5 ring-1 ring-inset ring-black/[0.03]"
+                  className="flex flex-col justify-between rounded-[24px] bg-[#F4F7FB] p-5 ring-1 ring-inset ring-black/[0.03]"
                 >
                   <div>
                     <div className="flex items-center justify-between">
-                      <span className="text-[16px] font-semibold tracking-tight text-[#1D1D1F]">
+                      <span className="text-[16px] font-semibold tracking-tight text-[#102A43]">
                         Wajah {item.shape}
                       </span>
-                      <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#0071E3] tabular-nums ring-1 ring-black/[0.05]">
+                      <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#244F78] tabular-nums ring-1 ring-black/[0.05]">
                         {item.ratio}
                       </span>
                     </div>
-                    <p className="mt-2.5 text-[13px] leading-relaxed text-[#6E6E73]">
+                    <p className="mt-2.5 text-[13px] leading-relaxed text-[#526579]">
                       {item.summary}
                     </p>
                   </div>
 
                   <div className="mt-5 border-t border-black/[0.06] pt-3.5">
-                    <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#86868B]">
+                    <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#75889C]">
                       Rekomendasi Siluet
                     </span>
-                    <p className="mt-0.5 text-[12px] font-semibold text-[#1D1D1F]">
+                    <p className="mt-0.5 text-[12px] font-semibold text-[#102A43]">
                       {item.idealFrames}
                     </p>
                     <button
@@ -356,7 +356,7 @@ export default function HomePage() {
                         setSelectedCategory(item.shape);
                         handleNavChange("katalog");
                       }}
-                      className="mt-3 inline-flex items-center gap-1 text-[12px] font-semibold text-[#0071E3] hover:underline"
+                      className="mt-3 inline-flex items-center gap-1 text-[12px] font-semibold text-[#244F78] hover:underline"
                     >
                       <span>Lihat Frame {item.shape}</span>
                       <ArrowUpRight className="h-3.5 w-3.5" />
@@ -367,17 +367,17 @@ export default function HomePage() {
             </div>
 
             {/* Trust & Precision Footer Strip */}
-            <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-black/[0.06] text-[13px] text-[#6E6E73]">
+            <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-black/[0.06] text-[13px] text-[#526579]">
               <div className="flex items-center gap-2.5">
-                <Compass className="h-4 w-4 text-[#1D1D1F] shrink-0" />
+                <Compass className="h-4 w-4 text-[#102A43] shrink-0" />
                 <span>Kalibrasi Pupillary Distance (PD) sub-milimeter otomatis</span>
               </div>
               <div className="flex items-center gap-2.5">
-                <ShieldCheck className="h-4 w-4 text-[#1D1D1F] shrink-0" />
+                <ShieldCheck className="h-4 w-4 text-[#102A43] shrink-0" />
                 <span>Lensa optik standar UV400, Blueray, dan Photochromic bergaransi</span>
               </div>
               <div className="flex items-center gap-2.5">
-                <ScanFace className="h-4 w-4 text-[#1D1D1F] shrink-0" />
+                <ScanFace className="h-4 w-4 text-[#102A43] shrink-0" />
                 <span>Pemrosesan kamera berlangsung lokal di browser tanpa unggah data wajah</span>
               </div>
             </div>
@@ -387,9 +387,9 @@ export default function HomePage() {
 
       {/* Minimalist Apple-Style Footer */}
       <footer className="border-t border-black/[0.06] bg-white/60 py-8 px-4 sm:px-6">
-        <div className="mx-auto flex max-w-6xl flex-col sm:flex-row items-center justify-between gap-4 text-[12px] text-[#86868B]">
-          <p className="font-medium text-[#1D1D1F]">
-            AETHER OPTIK — Spatial Eyewear & 3D Virtual Fitting Studio
+        <div className="mx-auto flex max-w-6xl flex-col sm:flex-row items-center justify-between gap-4 text-[12px] text-[#75889C]">
+          <p className="font-medium text-[#102A43]">
+            KEJORA OPTIK — Spatial Eyewear & 3D Virtual Fitting Studio
           </p>
           <p>Dirancang dengan presisi tipografi & Apple Spatial UI</p>
         </div>

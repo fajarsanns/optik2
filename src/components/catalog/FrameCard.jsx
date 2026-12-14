@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { Box, Pencil, ScanFace, Trash2 } from "lucide-react";
 import EyewearRenderer from "@/components/ui/EyewearRenderer";
+import { preloadGlassesModel } from "@/components/try-on/GlassesModel3D";
 import { cn, formatRupiah, SPRING_TRANSITION } from "@/lib/utils";
 
 export default function FrameCard({ frame, onTryOn, onDelete }) {
@@ -26,7 +27,10 @@ export default function FrameCard({ frame, onTryOn, onDelete }) {
       exit={{ opacity: 0, scale: 0.96 }}
       whileHover={{ y: -4 }}
       transition={SPRING_TRANSITION}
-      onHoverStart={() => setIsHovered(true)}
+      onHoverStart={() => {
+        setIsHovered(true);
+        preloadGlassesModel(frame.model3dUrl || frame.modelUrl);
+      }}
       onHoverEnd={() => setIsHovered(false)}
       className="group relative flex flex-col rounded-[24px] bg-white p-3.5 shadow-[0_4px_20px_rgba(0,0,0,0.035)] hover:shadow-[0_18px_40px_rgba(0,0,0,0.08)] ring-1 ring-inset ring-black/[0.05] transition-shadow"
     >
@@ -35,6 +39,7 @@ export default function FrameCard({ frame, onTryOn, onDelete }) {
         onClick={() => onTryOn?.(frame, selectedColorIdx)}
         role="button"
         tabIndex={0}
+        onFocus={() => preloadGlassesModel(frame.model3dUrl || frame.modelUrl)}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
@@ -42,16 +47,16 @@ export default function FrameCard({ frame, onTryOn, onDelete }) {
           }
         }}
         aria-label={`Coba ${frame.name} warna ${activeColor.name} di 3D Virtual Try-On`}
-        className="relative aspect-[4/3.1] w-full cursor-pointer overflow-hidden rounded-[18px] bg-[#F5F5F7] ring-1 ring-inset ring-black/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]"
+        className="relative aspect-[4/3.1] w-full cursor-pointer overflow-hidden rounded-[18px] bg-[#F4F7FB] ring-1 ring-inset ring-black/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#244F78]"
         style={{
           backgroundImage:
-            "radial-gradient(circle at 50% 48%, #FFFFFF 0%, #F5F5F7 68%, #ECECEF 100%)",
+            "radial-gradient(circle at 50% 48%, #FFFFFF 0%, #F4F7FB 68%, #ECECEF 100%)",
         }}
       >
         {/* Top-Left Minimalist Frosted Face Match Pill */}
         <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5 rounded-full bg-white/80 px-2.5 py-1 backdrop-blur-xl border border-white/60 shadow-[0_2px_10px_rgba(0,0,0,0.04)]">
-          <span className="h-1.5 w-1.5 rounded-full bg-gradient-to-r from-[#0071E3] to-[#0D9488]" />
-          <span className="text-[11px] font-semibold tracking-tight text-[#1D1D1F]">
+          <span className="h-1.5 w-1.5 rounded-full bg-gradient-to-r from-[#244F78] to-[#4D6F8D]" />
+          <span className="text-[11px] font-semibold tracking-tight text-[#102A43]">
             Cocok: {frame.primaryFace}
           </span>
         </div>
@@ -63,7 +68,7 @@ export default function FrameCard({ frame, onTryOn, onDelete }) {
             onClick={(e) => e.stopPropagation()}
             aria-label={`Edit ${frame.name}`}
             title={`Edit ${frame.name}`}
-            className="flex h-7 w-7 items-center justify-center rounded-full bg-white/85 text-[#1D1D1F] backdrop-blur-xl border border-white/60 shadow-[0_2px_10px_rgba(0,0,0,0.06)] transition-colors hover:bg-[#1D1D1F] hover:text-white"
+            className="flex h-7 w-7 items-center justify-center rounded-full bg-white/85 text-[#102A43] backdrop-blur-xl border border-white/60 shadow-[0_2px_10px_rgba(0,0,0,0.06)] transition-colors hover:bg-[#102A43] hover:text-white"
           >
             <Pencil className="h-3.5 w-3.5 stroke-[1.8]" />
           </Link>
@@ -78,7 +83,7 @@ export default function FrameCard({ frame, onTryOn, onDelete }) {
           </button>
           <div
             title="Mendukung 3D AR Try-On"
-            className="flex h-7 items-center gap-1 rounded-full bg-white/80 px-2.5 backdrop-blur-xl border border-white/60 text-[#1D1D1F] shadow-[0_2px_10px_rgba(0,0,0,0.04)]"
+            className="flex h-7 items-center gap-1 rounded-full bg-white/80 px-2.5 backdrop-blur-xl border border-white/60 text-[#102A43] shadow-[0_2px_10px_rgba(0,0,0,0.04)]"
           >
             <Box className="h-3.5 w-3.5 stroke-[1.8]" />
             <span className="text-[10px] font-semibold uppercase tracking-wider">
@@ -111,9 +116,9 @@ export default function FrameCard({ frame, onTryOn, onDelete }) {
               scale: isHovered ? 1 : 0.96,
             }}
             transition={SPRING_TRANSITION}
-            className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white/82 px-4 py-2 text-[12px] font-semibold text-[#1D1D1F] backdrop-blur-2xl backdrop-saturate-150 border border-white/60 ring-1 ring-inset ring-white/70 shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
+            className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white/82 px-4 py-2 text-[12px] font-semibold text-[#102A43] backdrop-blur-2xl backdrop-saturate-150 border border-white/60 ring-1 ring-inset ring-white/70 shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
           >
-            <ScanFace className="h-3.5 w-3.5 stroke-[1.9] text-[#0071E3]" />
+            <ScanFace className="h-3.5 w-3.5 stroke-[1.9] text-[#244F78]" />
             <span>Coba di Wajah</span>
           </motion.span>
         </div>
@@ -123,18 +128,18 @@ export default function FrameCard({ frame, onTryOn, onDelete }) {
       <div className="flex flex-1 flex-col justify-between px-1.5 pt-4 pb-1">
         <div>
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#86868B]">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#75889C]">
               {frame.series}
             </span>
-            <span className="text-[11px] font-medium text-[#86868B] tabular-nums">
+            <span className="text-[11px] font-medium text-[#75889C] tabular-nums">
               {frame.weightGram}g
             </span>
           </div>
 
-          <h3 className="mt-1 text-[16px] font-semibold tracking-tight text-[#1D1D1F]">
+          <h3 className="mt-1 text-[16px] font-semibold tracking-tight text-[#102A43]">
             {frame.name}
           </h3>
-          <p className="mt-0.5 text-[12px] text-[#6E6E73]">
+          <p className="mt-0.5 text-[12px] text-[#526579]">
             {activeColor.name} • <span className="tabular-nums">{frame.dimensions}</span>
           </p>
         </div>
@@ -169,7 +174,7 @@ export default function FrameCard({ frame, onTryOn, onDelete }) {
           <button
             type="button"
             onClick={() => onTryOn?.(frame, selectedColorIdx)}
-            className="sm:hidden text-[12px] font-semibold text-[#0071E3]"
+            className="sm:hidden text-[12px] font-semibold text-[#244F78]"
           >
             Try-On 3D
           </button>
@@ -178,10 +183,10 @@ export default function FrameCard({ frame, onTryOn, onDelete }) {
         {/* Price & Direct 3D Try-On CTA */}
         <div className="mt-4 flex items-center justify-between border-t border-black/[0.05] pt-3.5">
           <div>
-            <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#86868B]">
+            <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#75889C]">
               {frame.materialEnum || frame.material}
             </span>
-            <span className="text-[16px] font-semibold tracking-tight text-[#1D1D1F] tabular-nums">
+            <span className="text-[16px] font-semibold tracking-tight text-[#102A43] tabular-nums">
               {formatRupiah(frame.price)}
             </span>
           </div>
@@ -192,9 +197,9 @@ export default function FrameCard({ frame, onTryOn, onDelete }) {
             transition={SPRING_TRANSITION}
             onClick={() => onTryOn?.(frame, selectedColorIdx)}
             aria-label={`Coba ${frame.name} di 3D Virtual Try-On`}
-            className="flex h-9 items-center gap-1.5 rounded-full bg-[#1D1D1F] px-3.5 text-[12px] font-semibold text-white shadow-[0_4px_12px_rgba(29,29,31,0.18)] transition-colors hover:bg-[#2C2C2E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]"
+            className="flex h-9 items-center gap-1.5 rounded-full bg-[#102A43] px-3.5 text-[12px] font-semibold text-white shadow-[0_4px_12px_rgba(29,29,31,0.18)] transition-colors hover:bg-[#0B1F33] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#244F78]"
           >
-            <ScanFace className="h-3.5 w-3.5 text-[#38BDF8]" />
+            <ScanFace className="h-3.5 w-3.5 text-[#AFC8DF]" />
             <span>Coba 3D</span>
           </motion.button>
         </div>

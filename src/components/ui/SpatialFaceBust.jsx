@@ -76,8 +76,8 @@ export default function SpatialFaceBust({
           </linearGradient>
 
           <linearGradient id={`sapphire-teal-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#0071E3" />
-            <stop offset="100%" stopColor="#0D9488" />
+            <stop offset="0%" stopColor="#244F78" />
+            <stop offset="100%" stopColor="#4D6F8D" />
           </linearGradient>
 
           <radialGradient id={`cheek-shadow-${uid}`} cx="50%" cy="50%" r="50%">
@@ -200,7 +200,7 @@ export default function SpatialFaceBust({
           opacity="0.55"
         />
 
-        {/* AI Face Landmark Tracking Overlay (Sapphire-Teal #0071E3 -> #0D9488) */}
+        {/* AI Face Landmark Tracking Overlay (Sapphire-Teal #244F78 -> #4D6F8D) */}
         {showMesh && (
           <g>
             {/* Outer Biometric Contour */}
@@ -261,8 +261,8 @@ export default function SpatialFaceBust({
               [200, 306],
             ].map(([cx, cy], idx) => (
               <g key={idx}>
-                <circle cx={cx} cy={cy} r="4.5" fill="#0071E3" opacity="0.16" />
-                <circle cx={cx} cy={cy} r="2.1" fill="#0D9488" />
+                <circle cx={cx} cy={cy} r="4.5" fill="#244F78" opacity="0.16" />
+                <circle cx={cx} cy={cy} r="2.1" fill="#4D6F8D" />
               </g>
             ))}
 
@@ -295,7 +295,7 @@ export default function SpatialFaceBust({
           initial={{ top: "16%" }}
           animate={{ top: ["16%", "74%", "16%"] }}
           transition={{ duration: 5.2, repeat: Infinity, ease: "easeInOut" }}
-          className="pointer-events-none absolute left-[18%] right-[18%] h-[1.5px] bg-gradient-to-r from-transparent via-[#0071E3]/65 to-transparent shadow-[0_0_12px_rgba(13,148,136,0.45)]"
+          className="pointer-events-none absolute left-[18%] right-[18%] h-[1.5px] bg-gradient-to-r from-transparent via-[#244F78]/65 to-transparent shadow-[0_0_12px_rgba(13,148,136,0.45)]"
         />
       )}
     </div>

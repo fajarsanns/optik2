@@ -22,6 +22,7 @@ import {
 import SpatialFaceBust from "@/components/ui/SpatialFaceBust";
 import EyewearRenderer from "@/components/ui/EyewearRenderer";
 import TryOnCanvas from "@/components/try-on/TryOnCanvas";
+import { preloadGlassesModel } from "@/components/try-on/GlassesModel3D";
 import { useFacePose3D } from "@/hooks/useFacePose3D";
 import { FACE_UI_TO_ENUM } from "@/lib/frameMapper";
 import { LENS_OPTIONS, STUDIO_MODELS } from "@/lib/mock-frames";
@@ -57,6 +58,7 @@ function getFrameRecommendationRank(frame, faceShapeEnum) {
 }
 
 const LEGACY_FRAME_ALIASES = {
+  "kejora-crown-panto": "OPT-PNT-001",
   "aether-panto": "OPT-PNT-001",
   "lumina-square": "OPT-REC-002",
   "halo-round": "OPT-RND-003",
@@ -259,6 +261,9 @@ export default function SpatialTryOnStudio({
   );
   const activeFrameIdx = resolvedFrameIdx >= 0 ? resolvedFrameIdx : 0;
   const activeFrame = frames[activeFrameIdx] || frames[0];
+  useEffect(() => {
+    preloadGlassesModel(activeFrame?.model3dUrl || activeFrame?.modelUrl);
+  }, [activeFrame?.model3dUrl, activeFrame?.modelUrl]);
   const activeFrameRecommended =
     getFrameRecommendationRank(activeFrame, activeFaceShapeEnum) > 0;
 
@@ -266,6 +271,7 @@ export default function SpatialTryOnStudio({
     (idx) => {
       const target = frames[idx];
       if (target?.id) {
+        preloadGlassesModel(target.model3dUrl || target.modelUrl);
         setSelectedFrameId(target.id);
       }
     },
@@ -582,7 +588,7 @@ export default function SpatialTryOnStudio({
           const dataUrl = outCanvas.toDataURL("image/png");
           const link = document.createElement("a");
           link.href = dataUrl;
-          link.download = `aether-tryon-${activeFrame?.id || "frame"}.png`;
+          link.download = `kejora-tryon-${activeFrame?.id || "frame"}.png`;
           document.body.appendChild(link);
           link.click();
           document.body.removeChild(link);
@@ -936,16 +942,16 @@ export default function SpatialTryOnStudio({
                 setUploadedPhotoUrl("");
                 setUseLiveCamera((v) => !v);
               }}
-              className="flex h-9 items-center gap-1.5 rounded-full bg-white/75 px-3 text-[12px] font-semibold text-[#1D1D1F] backdrop-blur-2xl backdrop-saturate-150 border border-white/45 ring-1 ring-inset ring-white/50 shadow-[0_8px_32px_rgba(0,0,0,0.08)] transition-transform active:scale-95"
+              className="flex h-9 items-center gap-1.5 rounded-full bg-white/75 px-3 text-[12px] font-semibold text-[#102A43] backdrop-blur-2xl backdrop-saturate-150 border border-white/45 ring-1 ring-inset ring-white/50 shadow-[0_8px_32px_rgba(0,0,0,0.08)] transition-transform active:scale-95"
             >
               {useLiveCamera ? (
                 <>
-                  <Video className="h-3.5 w-3.5 text-[#0D9488]" />
+                  <Video className="h-3.5 w-3.5 text-[#4D6F8D]" />
                   <span className="hidden sm:inline">Kamera Aktif</span>
                 </>
               ) : (
                 <>
-                  <VideoOff className="h-3.5 w-3.5 text-[#6E6E73]" />
+                  <VideoOff className="h-3.5 w-3.5 text-[#526579]" />
                   <span className="hidden sm:inline">Kamera Live</span>
                 </>
               )}
@@ -971,8 +977,8 @@ export default function SpatialTryOnStudio({
               className={cn(
                 "flex h-9 items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold backdrop-blur-2xl backdrop-saturate-150 border transition-all active:scale-95",
                 uploadedPhotoUrl
-                  ? "bg-white/85 text-[#0071E3] border-white/60 shadow-[0_8px_32px_rgba(0,0,0,0.08)]"
-                  : "bg-white/75 text-[#1D1D1F] border-white/45 ring-1 ring-inset ring-white/50 shadow-[0_8px_32px_rgba(0,0,0,0.08)]"
+                  ? "bg-white/85 text-[#244F78] border-white/60 shadow-[0_8px_32px_rgba(0,0,0,0.08)]"
+                  : "bg-white/75 text-[#102A43] border-white/45 ring-1 ring-inset ring-white/50 shadow-[0_8px_32px_rgba(0,0,0,0.08)]"
               )}
             >
               <ImagePlus className="h-3.5 w-3.5" />
@@ -990,11 +996,11 @@ export default function SpatialTryOnStudio({
                 className={cn(
                   "flex h-9 items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold backdrop-blur-2xl backdrop-saturate-150 border transition-all active:scale-95",
                   showMesh
-                    ? "bg-white/80 text-[#1D1D1F] border-white/55 ring-1 ring-inset ring-white/60 shadow-[0_8px_32px_rgba(0,0,0,0.08)]"
+                    ? "bg-white/80 text-[#102A43] border-white/55 ring-1 ring-inset ring-white/60 shadow-[0_8px_32px_rgba(0,0,0,0.08)]"
                     : "bg-neutral-900/65 text-white/85 border-white/20"
                 )}
               >
-                <Eye className="h-3.5 w-3.5 text-[#0071E3]" />
+                <Eye className="h-3.5 w-3.5 text-[#244F78]" />
                 <span className="hidden md:inline">Mesh</span>
               </button>
             )}
@@ -1009,11 +1015,11 @@ export default function SpatialTryOnStudio({
               transition={SPRING_TRANSITION}
               onClick={() => setShowAnalysisCard((prev) => !prev)}
               aria-expanded={showAnalysisCard}
-              className="flex items-center gap-2 rounded-full bg-white/78 px-4 py-2 text-[#1D1D1F] backdrop-blur-2xl backdrop-saturate-150 border border-white/50 ring-1 ring-inset ring-white/60 shadow-[0_8px_32px_rgba(0,0,0,0.12)]"
+              className="flex items-center gap-2 rounded-full bg-white/78 px-4 py-2 text-[#102A43] backdrop-blur-2xl backdrop-saturate-150 border border-white/50 ring-1 ring-inset ring-white/60 shadow-[0_8px_32px_rgba(0,0,0,0.12)]"
             >
               <span className="relative flex h-2.5 w-2.5 shrink-0">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#0071E3] opacity-70" />
-                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-gradient-to-r from-[#0071E3] to-[#0D9488]" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#244F78] opacity-70" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-gradient-to-r from-[#244F78] to-[#4D6F8D]" />
               </span>
               <span className="text-[12px] sm:text-[13px] font-semibold tracking-tight whitespace-nowrap">
                 {faceShapeMode !== "AUTO"
@@ -1028,7 +1034,7 @@ export default function SpatialTryOnStudio({
               </span>
               <ChevronDown
                 className={cn(
-                  "h-3.5 w-3.5 text-[#6E6E73] transition-transform duration-200",
+                  "h-3.5 w-3.5 text-[#526579] transition-transform duration-200",
                   showAnalysisCard && "rotate-180"
                 )}
               />
@@ -1042,15 +1048,15 @@ export default function SpatialTryOnStudio({
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -10, scale: 0.95 }}
                   transition={SPRING_TRANSITION}
-                  className="mt-2.5 w-[300px] sm:w-[348px] rounded-[24px] bg-white/86 p-4 text-[#1D1D1F] backdrop-blur-2xl backdrop-saturate-150 border border-white/55 ring-1 ring-inset ring-white/65 shadow-[0_16px_44px_rgba(0,0,0,0.18)]"
+                  className="mt-2.5 w-[300px] sm:w-[348px] rounded-[24px] bg-white/86 p-4 text-[#102A43] backdrop-blur-2xl backdrop-saturate-150 border border-white/55 ring-1 ring-inset ring-white/65 shadow-[0_16px_44px_rgba(0,0,0,0.18)]"
                 >
                   {/* Interactive Face Shape Mode Selector */}
                   <div className="pb-3 border-b border-black/[0.06]">
                     <div className="flex items-center justify-between">
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-[#0071E3]">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-[#244F78]">
                         Pilih Bentuk Wajah & Rekomendasi
                       </p>
-                      <span className="text-[10px] font-medium text-[#6E6E73]">
+                      <span className="text-[10px] font-medium text-[#526579]">
                         {faceShapeMode === "AUTO" ? "Mode AI" : "Terkunci Manual"}
                       </span>
                     </div>
@@ -1065,8 +1071,8 @@ export default function SpatialTryOnStudio({
                             className={cn(
                               "flex items-center justify-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition-all",
                               isSelected
-                                ? "bg-gradient-to-r from-[#0071E3] to-[#0D9488] text-white shadow-sm"
-                                : "bg-[#F5F5F7] text-[#1D1D1F] hover:bg-black/[0.07]"
+                                ? "bg-gradient-to-r from-[#244F78] to-[#4D6F8D] text-white shadow-sm"
+                                : "bg-[#F4F7FB] text-[#102A43] hover:bg-black/[0.07]"
                             )}
                           >
                             {isSelected && <Check className="h-3 w-3 shrink-0" />}
@@ -1079,57 +1085,57 @@ export default function SpatialTryOnStudio({
 
                   <div className="mt-3 flex items-center justify-between pb-2.5 border-b border-black/[0.06]">
                     <div>
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-[#0071E3]">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-[#244F78]">
                         Biometric Face Analysis
                       </p>
-                      <p className="text-[14px] font-semibold text-[#1D1D1F]">
+                      <p className="text-[14px] font-semibold text-[#102A43]">
                         Anatomi Wajah{" "}
                         {faceShapeMode !== "AUTO"
                           ? activeFaceOption.shortLabel
                           : displayAnalysis.faceShape}
                       </p>
                     </div>
-                    <span className="rounded-full bg-gradient-to-r from-[#0071E3] to-[#0D9488] px-2.5 py-0.5 text-[11px] font-semibold text-white tabular-nums">
+                    <span className="rounded-full bg-gradient-to-r from-[#244F78] to-[#4D6F8D] px-2.5 py-0.5 text-[11px] font-semibold text-white tabular-nums">
                       {displayAnalysis.matchScore}% Akurat
                     </span>
                   </div>
 
                   <div className="mt-3 grid grid-cols-2 gap-2.5">
-                    <div className="rounded-2xl bg-[#F5F5F7]/85 p-2.5">
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[#6E6E73]">
+                    <div className="rounded-2xl bg-[#F4F7FB]/85 p-2.5">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[#526579]">
                         Jarak Pupil (PD)
                       </span>
-                      <p className="mt-0.5 text-[14px] font-semibold text-[#1D1D1F] tabular-nums">
+                      <p className="mt-0.5 text-[14px] font-semibold text-[#102A43] tabular-nums">
                         {displayAnalysis.pdMm} mm
                       </p>
                     </div>
-                    <div className="rounded-2xl bg-[#F5F5F7]/85 p-2.5">
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[#6E6E73]">
+                    <div className="rounded-2xl bg-[#F4F7FB]/85 p-2.5">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[#526579]">
                         Lebar Zygomatic
                       </span>
-                      <p className="mt-0.5 text-[14px] font-semibold text-[#1D1D1F] tabular-nums">
+                      <p className="mt-0.5 text-[14px] font-semibold text-[#102A43] tabular-nums">
                         {displayAnalysis.bizygomaticMm} mm
                       </p>
                     </div>
-                    <div className="rounded-2xl bg-[#F5F5F7]/85 p-2.5">
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[#6E6E73]">
+                    <div className="rounded-2xl bg-[#F4F7FB]/85 p-2.5">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[#526579]">
                         Rasio Wajah
                       </span>
-                      <p className="mt-0.5 text-[14px] font-semibold text-[#1D1D1F] tabular-nums">
+                      <p className="mt-0.5 text-[14px] font-semibold text-[#102A43] tabular-nums">
                         {displayAnalysis.jawRatio}
                       </p>
                     </div>
-                    <div className="rounded-2xl bg-[#F5F5F7]/85 p-2.5">
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[#6E6E73]">
+                    <div className="rounded-2xl bg-[#F4F7FB]/85 p-2.5">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[#526579]">
                         Indeks Simetri
                       </span>
-                      <p className="mt-0.5 text-[14px] font-semibold text-[#0D9488] tabular-nums">
+                      <p className="mt-0.5 text-[14px] font-semibold text-[#4D6F8D] tabular-nums">
                         {displayAnalysis.symmetry}
                       </p>
                     </div>
                   </div>
 
-                  <p className="mt-3 text-[12px] leading-relaxed text-[#6E6E73]">
+                  <p className="mt-3 text-[12px] leading-relaxed text-[#526579]">
                     {displayAnalysis.recommendation}
                   </p>
 
@@ -1140,7 +1146,7 @@ export default function SpatialTryOnStudio({
                         type="button"
                         disabled={scanLogging}
                         onClick={() => handleSaveFaceScan(displayAnalysis)}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-[#1D1D1F] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#2C2C2E] disabled:opacity-60"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#102A43] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#0B1F33] disabled:opacity-60"
                       >
                         {scanLogging ? (
                           <Loader2 className="h-3 w-3 animate-spin" />
@@ -1150,7 +1156,7 @@ export default function SpatialTryOnStudio({
                         <span>Simpan Scan & Top 3 Frame</span>
                       </button>
                       {scanNotice && (
-                        <span className="text-[10px] font-medium text-[#0D9488]">
+                        <span className="text-[10px] font-medium text-[#4D6F8D]">
                           {scanNotice}
                         </span>
                       )}
@@ -1175,7 +1181,7 @@ export default function SpatialTryOnStudio({
                                 setShowAnalysisCard(false);
                               }
                             }}
-                            className="rounded-full bg-[#F5F5F7] px-2.5 py-1 text-[11px] font-semibold text-[#1D1D1F] ring-1 ring-black/[0.06] hover:bg-[#0071E3] hover:text-white transition-colors"
+                            className="rounded-full bg-[#F4F7FB] px-2.5 py-1 text-[11px] font-semibold text-[#102A43] ring-1 ring-black/[0.06] hover:bg-[#244F78] hover:text-white transition-colors"
                           >
                             {rec.name}
                           </button>
@@ -1195,7 +1201,7 @@ export default function SpatialTryOnStudio({
                 type="button"
                 onClick={onClose}
                 aria-label="Tutup Studio 3D Try-On"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-white/78 text-[#1D1D1F] backdrop-blur-2xl backdrop-saturate-150 border border-white/50 ring-1 ring-inset ring-white/60 shadow-[0_8px_32px_rgba(0,0,0,0.12)] transition-transform active:scale-95"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-white/78 text-[#102A43] backdrop-blur-2xl backdrop-saturate-150 border border-white/50 ring-1 ring-inset ring-white/60 shadow-[0_8px_32px_rgba(0,0,0,0.12)] transition-transform active:scale-95"
               >
                 <X className="h-4 w-4 stroke-[2]" />
               </button>
@@ -1206,7 +1212,7 @@ export default function SpatialTryOnStudio({
                   setInspectorTab("lensa");
                   setShowInspector((prev) => !prev);
                 }}
-                className="flex h-9 items-center gap-1.5 rounded-full bg-white/78 px-3.5 text-[12px] font-semibold text-[#1D1D1F] backdrop-blur-2xl backdrop-saturate-150 border border-white/50 ring-1 ring-inset ring-white/60 shadow-[0_8px_32px_rgba(0,0,0,0.12)] transition-transform active:scale-95"
+                className="flex h-9 items-center gap-1.5 rounded-full bg-white/78 px-3.5 text-[12px] font-semibold text-[#102A43] backdrop-blur-2xl backdrop-saturate-150 border border-white/50 ring-1 ring-inset ring-white/60 shadow-[0_8px_32px_rgba(0,0,0,0.12)] transition-transform active:scale-95"
               >
                 <ShoppingBag className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline tabular-nums">
@@ -1224,14 +1230,14 @@ export default function SpatialTryOnStudio({
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
-              className="absolute top-16 left-4 right-4 sm:left-auto sm:right-4 sm:max-w-xs z-30 rounded-2xl bg-white/85 p-3 text-[12px] text-[#1D1D1F] backdrop-blur-xl border border-white/50 shadow-lg flex items-start justify-between gap-2"
+              className="absolute top-16 left-4 right-4 sm:left-auto sm:right-4 sm:max-w-xs z-30 rounded-2xl bg-white/85 p-3 text-[12px] text-[#102A43] backdrop-blur-xl border border-white/50 shadow-lg flex items-start justify-between gap-2"
             >
               <span>{cameraError || aiError}</span>
               <button
                 type="button"
                 onClick={() => setCameraError("")}
                 aria-label="Tutup pesan"
-                className="shrink-0 text-[#6E6E73] hover:text-[#1D1D1F]"
+                className="shrink-0 text-[#526579] hover:text-[#102A43]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -1247,16 +1253,16 @@ export default function SpatialTryOnStudio({
               animate={{ opacity: 1, x: 0, scale: 1 }}
               exit={{ opacity: 0, x: -12, scale: 0.95 }}
               transition={SPRING_TRANSITION}
-              className="absolute left-4 bottom-44 z-30 hidden sm:flex items-center gap-2.5 rounded-2xl bg-white/80 px-3.5 py-2.5 text-[#1D1D1F] backdrop-blur-2xl border border-white/50 shadow-[0_8px_28px_rgba(0,0,0,0.14)]"
+              className="absolute left-4 bottom-44 z-30 hidden sm:flex items-center gap-2.5 rounded-2xl bg-white/80 px-3.5 py-2.5 text-[#102A43] backdrop-blur-2xl border border-white/50 shadow-[0_8px_28px_rgba(0,0,0,0.14)]"
             >
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#1D1D1F] text-white">
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#102A43] text-white">
                 <Camera className="h-4 w-4" />
               </div>
               <div>
-                <p className="text-[11px] font-semibold text-[#1D1D1F]">
+                <p className="text-[11px] font-semibold text-[#102A43]">
                   Snapshot Tersimpan • <span className="tabular-nums">{lastSnapshot.timestamp}</span>
                 </p>
-                <p className="text-[11px] text-[#6E6E73]">
+                <p className="text-[11px] text-[#526579]">
                   {lastSnapshot.frameName} ({lastSnapshot.lensName})
                 </p>
               </div>
@@ -1264,7 +1270,7 @@ export default function SpatialTryOnStudio({
                 type="button"
                 onClick={() => setLastSnapshot(null)}
                 aria-label="Tutup pratinjau snapshot"
-                className="ml-1 text-[#86868B] hover:text-[#1D1D1F]"
+                className="ml-1 text-[#75889C] hover:text-[#102A43]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -1280,11 +1286,11 @@ export default function SpatialTryOnStudio({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 24, scale: 0.96 }}
               transition={SPRING_TRANSITION}
-              className="absolute right-4 left-4 sm:left-auto sm:w-[360px] bottom-40 z-30 rounded-[24px] bg-white/82 p-4 text-[#1D1D1F] backdrop-blur-2xl backdrop-saturate-150 border border-white/55 ring-1 ring-inset ring-white/65 shadow-[0_20px_50px_rgba(0,0,0,0.22)]"
+              className="absolute right-4 left-4 sm:left-auto sm:w-[360px] bottom-40 z-30 rounded-[24px] bg-white/82 p-4 text-[#102A43] backdrop-blur-2xl backdrop-saturate-150 border border-white/55 ring-1 ring-inset ring-white/65 shadow-[0_20px_50px_rgba(0,0,0,0.22)]"
             >
               {/* Inspector Header + Segmented Switch */}
               <div className="flex items-center justify-between gap-2 mb-3">
-                <div className="flex flex-1 items-center rounded-full bg-[#1D1D1F]/[0.06] p-1">
+                <div className="flex flex-1 items-center rounded-full bg-[#102A43]/[0.06] p-1">
                   {[
                     { id: "kalibrasi", label: "Kalibrasi 3D" },
                     { id: "lensa", label: "Lensa" },
@@ -1298,7 +1304,7 @@ export default function SpatialTryOnStudio({
                         onClick={() => setInspectorTab(tab.id)}
                         className={cn(
                           "relative flex-1 rounded-full py-1.5 text-[12px] font-semibold transition-colors",
-                          active ? "text-[#1D1D1F]" : "text-[#6E6E73]"
+                          active ? "text-[#102A43]" : "text-[#526579]"
                         )}
                       >
                         {active && (
@@ -1318,7 +1324,7 @@ export default function SpatialTryOnStudio({
                   type="button"
                   onClick={() => setShowInspector(false)}
                   aria-label="Tutup panel kalibrasi"
-                  className="flex h-7 w-7 items-center justify-center rounded-full bg-black/[0.06] text-[#1D1D1F] hover:bg-black/[0.1]"
+                  className="flex h-7 w-7 items-center justify-center rounded-full bg-black/[0.06] text-[#102A43] hover:bg-black/[0.1]"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -1327,25 +1333,25 @@ export default function SpatialTryOnStudio({
               {inspectorTab === "kalibrasi" ? (
                 <div className="space-y-2.5 max-h-[52vh] overflow-y-auto pr-1">
                   {/* Live Invert Pitch Toggle */}
-                  <label className="flex cursor-pointer items-center justify-between rounded-2xl bg-[#F5F5F7]/85 px-3 py-2">
-                    <span className="text-[12px] font-medium text-[#1D1D1F]">
+                  <label className="flex cursor-pointer items-center justify-between rounded-2xl bg-[#F4F7FB]/85 px-3 py-2">
+                    <span className="text-[12px] font-medium text-[#102A43]">
                       Invert Pitch (Sumbu X)
                     </span>
                     <input
                       type="checkbox"
                       checked={invertPitch}
                       onChange={(e) => setInvertPitch(e.target.checked)}
-                      className="h-4 w-4 accent-[#0071E3] rounded"
+                      className="h-4 w-4 accent-[#244F78] rounded"
                     />
                   </label>
 
                   {/* Pitch Offset / Pantoscopic Tilt */}
                   <div>
                     <div className="flex items-center justify-between text-[12px] mb-1">
-                      <span className="font-medium text-[#1D1D1F]">
+                      <span className="font-medium text-[#102A43]">
                         Pitch Offset / Pantoscopic Tilt
                       </span>
-                      <span className="font-semibold text-[#0071E3] tabular-nums">
+                      <span className="font-semibold text-[#244F78] tabular-nums">
                         {pitchOffset > 0 ? `+${pitchOffset.toFixed(2)}` : pitchOffset.toFixed(2)} rad
                       </span>
                     </div>
@@ -1363,10 +1369,10 @@ export default function SpatialTryOnStudio({
                   {/* Offset Y (Naik/Turun Bridge) */}
                   <div>
                     <div className="flex items-center justify-between text-[12px] mb-1">
-                      <span className="font-medium text-[#1D1D1F]">
+                      <span className="font-medium text-[#102A43]">
                         Offset Y (Naik/Turun Bridge)
                       </span>
-                      <span className="font-semibold text-[#0071E3] tabular-nums">
+                      <span className="font-semibold text-[#244F78] tabular-nums">
                         {liveOffsetY > 0 ? `+${liveOffsetY.toFixed(3)}` : liveOffsetY.toFixed(3)}
                       </span>
                     </div>
@@ -1384,10 +1390,10 @@ export default function SpatialTryOnStudio({
                   {/* Offset Z (Masuk/Keluar Wajah) */}
                   <div>
                     <div className="flex items-center justify-between text-[12px] mb-1">
-                      <span className="font-medium text-[#1D1D1F]">
+                      <span className="font-medium text-[#102A43]">
                         Offset Z (Masuk/Keluar Wajah)
                       </span>
-                      <span className="font-semibold text-[#0071E3] tabular-nums">
+                      <span className="font-semibold text-[#244F78] tabular-nums">
                         {liveOffsetZ > 0 ? `+${liveOffsetZ.toFixed(3)}` : liveOffsetZ.toFixed(3)}
                       </span>
                     </div>
@@ -1405,10 +1411,10 @@ export default function SpatialTryOnStudio({
                   {/* Lebar Occluder (radiusX) */}
                   <div>
                     <div className="flex items-center justify-between text-[12px] mb-1">
-                      <span className="font-medium text-[#1D1D1F]">
+                      <span className="font-medium text-[#102A43]">
                         Lebar Occluder (radiusX)
                       </span>
-                      <span className="font-semibold text-[#0071E3] tabular-nums">
+                      <span className="font-semibold text-[#244F78] tabular-nums">
                         {occluderRadiusX.toFixed(2)}
                       </span>
                     </div>
@@ -1425,8 +1431,8 @@ export default function SpatialTryOnStudio({
 
                   <div className="border-t border-black/[0.06] pt-2">
                     <div className="flex items-center justify-between text-[12px] mb-1">
-                      <span className="font-medium text-[#1D1D1F]">Skala Bingkai</span>
-                      <span className="font-semibold text-[#0071E3] tabular-nums">
+                      <span className="font-medium text-[#102A43]">Skala Bingkai</span>
+                      <span className="font-semibold text-[#244F78] tabular-nums">
                         {scalePct}%
                       </span>
                     </div>
@@ -1443,8 +1449,8 @@ export default function SpatialTryOnStudio({
                   <div className="grid grid-cols-2 gap-2.5">
                     <div>
                       <div className="flex items-center justify-between text-[11px] mb-1">
-                        <span className="font-medium text-[#1D1D1F]">Posisi X</span>
-                        <span className="font-semibold text-[#0071E3] tabular-nums">
+                        <span className="font-medium text-[#102A43]">Posisi X</span>
+                        <span className="font-semibold text-[#244F78] tabular-nums">
                           {noseOffsetX > 0 ? `+${noseOffsetX}` : noseOffsetX}
                         </span>
                       </div>
@@ -1460,8 +1466,8 @@ export default function SpatialTryOnStudio({
 
                     <div>
                       <div className="flex items-center justify-between text-[11px] mb-1">
-                        <span className="font-medium text-[#1D1D1F]">Tangkai</span>
-                        <span className="font-semibold text-[#0071E3] tabular-nums">
+                        <span className="font-medium text-[#102A43]">Tangkai</span>
+                        <span className="font-semibold text-[#244F78] tabular-nums">
                           {templePct}%
                         </span>
                       </div>
@@ -1478,8 +1484,8 @@ export default function SpatialTryOnStudio({
 
                   <div>
                     <div className="flex items-center justify-between text-[12px] mb-1">
-                      <span className="font-medium text-[#1D1D1F]">Tinggi Hidung (Y)</span>
-                      <span className="font-semibold text-[#0071E3] tabular-nums">
+                      <span className="font-medium text-[#102A43]">Tinggi Hidung (Y)</span>
+                      <span className="font-semibold text-[#244F78] tabular-nums">
                         {noseOffsetY > 0 ? `+${noseOffsetY}` : noseOffsetY} mm
                       </span>
                     </div>
@@ -1495,8 +1501,8 @@ export default function SpatialTryOnStudio({
 
                   <div>
                     <div className="flex items-center justify-between text-[12px] mb-1">
-                      <span className="font-medium text-[#1D1D1F]">Kedalaman Telinga (Z)</span>
-                      <span className="font-semibold text-[#0071E3] tabular-nums">
+                      <span className="font-medium text-[#102A43]">Kedalaman Telinga (Z)</span>
+                      <span className="font-semibold text-[#244F78] tabular-nums">
                         {earDepthZ > 0 ? `+${earDepthZ}` : earDepthZ} mm
                       </span>
                     </div>
@@ -1515,7 +1521,7 @@ export default function SpatialTryOnStudio({
                       className={cn(
                         "rounded-xl px-2.5 py-1.5 text-[11px] font-medium",
                         calibrationNotice.type === "success"
-                          ? "bg-[#0D9488]/12 text-[#0D9488]"
+                          ? "bg-[#4D6F8D]/12 text-[#4D6F8D]"
                           : "bg-amber-500/15 text-amber-800"
                       )}
                     >
@@ -1527,7 +1533,7 @@ export default function SpatialTryOnStudio({
                     <button
                       type="button"
                       onClick={handleResetCalibration}
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#6E6E73] hover:text-[#1D1D1F]"
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#526579] hover:text-[#102A43]"
                     >
                       <RotateCcw className="h-3 w-3" />
                       <span>Reset</span>
@@ -1537,7 +1543,7 @@ export default function SpatialTryOnStudio({
                       type="button"
                       disabled={calibrationSaving}
                       onClick={handleSaveDefaultCalibration}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#0071E3] px-3.5 py-1.5 text-[11px] font-semibold text-white shadow-sm hover:bg-[#0062C4] disabled:opacity-60"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#244F78] px-3.5 py-1.5 text-[11px] font-semibold text-white shadow-sm hover:bg-[#183E63] disabled:opacity-60"
                     >
                       {calibrationSaving ? (
                         <Loader2 className="h-3 w-3 animate-spin" />
@@ -1551,8 +1557,8 @@ export default function SpatialTryOnStudio({
               ) : inspectorTab === "lensa" ? (
                 <div className="space-y-3">
                   {/* Color Swatches */}
-                  <div className="flex items-center justify-between rounded-2xl bg-[#F5F5F7]/85 px-3 py-2.5">
-                    <span className="text-[12px] font-medium text-[#1D1D1F]">
+                  <div className="flex items-center justify-between rounded-2xl bg-[#F4F7FB]/85 px-3 py-2.5">
+                    <span className="text-[12px] font-medium text-[#102A43]">
                       Warna: <strong className="font-semibold">{activeColor?.name}</strong>
                     </span>
                     <div className="flex items-center gap-2">
@@ -1586,8 +1592,8 @@ export default function SpatialTryOnStudio({
                           className={cn(
                             "flex w-full items-center justify-between rounded-2xl px-3 py-2 text-left transition-all",
                             selected
-                              ? "bg-[#1D1D1F] text-white shadow-sm"
-                              : "bg-[#F5F5F7]/85 text-[#1D1D1F] hover:bg-[#EAEAEF]"
+                              ? "bg-[#102A43] text-white shadow-sm"
+                              : "bg-[#F4F7FB]/85 text-[#102A43] hover:bg-[#E7EDF4]"
                           )}
                         >
                           <div>
@@ -1595,7 +1601,7 @@ export default function SpatialTryOnStudio({
                             <p
                               className={cn(
                                 "text-[11px]",
-                                selected ? "text-white/75" : "text-[#6E6E73]"
+                                selected ? "text-white/75" : "text-[#526579]"
                               )}
                             >
                               {lens.subtitle}
@@ -1614,8 +1620,8 @@ export default function SpatialTryOnStudio({
               ) : (
                 /* Direct POS Order Drawer Tab ("Pesan Frame Ini" -> POST /api/orders) */
                 <form onSubmit={handleSubmitDirectOrder} className="space-y-2.5">
-                  <div className="rounded-2xl bg-[#F5F5F7]/85 px-3 py-2 text-[11px] text-[#6E6E73]">
-                    <span className="font-semibold text-[#1D1D1F]">
+                  <div className="rounded-2xl bg-[#F4F7FB]/85 px-3 py-2 text-[11px] text-[#526579]">
+                    <span className="font-semibold text-[#102A43]">
                       {activeFrame.name}
                     </span>{" "}
                     • {activeColor?.name} • {activeLens.name}
@@ -1629,7 +1635,7 @@ export default function SpatialTryOnStudio({
                     onChange={(e) =>
                       setOrderForm((f) => ({ ...f, customerName: e.target.value }))
                     }
-                    className="w-full rounded-xl bg-[#F5F5F7] px-3 py-2 text-[12px] text-[#1D1D1F] placeholder:text-[#86868B] ring-1 ring-black/[0.06] focus:outline-none focus:ring-2 focus:ring-[#0071E3]"
+                    className="w-full rounded-xl bg-[#F4F7FB] px-3 py-2 text-[12px] text-[#102A43] placeholder:text-[#75889C] ring-1 ring-black/[0.06] focus:outline-none focus:ring-2 focus:ring-[#244F78]"
                   />
 
                   <div className="grid grid-cols-2 gap-2">
@@ -1644,7 +1650,7 @@ export default function SpatialTryOnStudio({
                           customerPhone: e.target.value,
                         }))
                       }
-                      className="w-full rounded-xl bg-[#F5F5F7] px-3 py-2 text-[12px] text-[#1D1D1F] placeholder:text-[#86868B] ring-1 ring-black/[0.06] focus:outline-none focus:ring-2 focus:ring-[#0071E3]"
+                      className="w-full rounded-xl bg-[#F4F7FB] px-3 py-2 text-[12px] text-[#102A43] placeholder:text-[#75889C] ring-1 ring-black/[0.06] focus:outline-none focus:ring-2 focus:ring-[#244F78]"
                     />
                     <input
                       type="email"
@@ -1657,7 +1663,7 @@ export default function SpatialTryOnStudio({
                           customerEmail: e.target.value,
                         }))
                       }
-                      className="w-full rounded-xl bg-[#F5F5F7] px-3 py-2 text-[12px] text-[#1D1D1F] placeholder:text-[#86868B] ring-1 ring-black/[0.06] focus:outline-none focus:ring-2 focus:ring-[#0071E3]"
+                      className="w-full rounded-xl bg-[#F4F7FB] px-3 py-2 text-[12px] text-[#102A43] placeholder:text-[#75889C] ring-1 ring-black/[0.06] focus:outline-none focus:ring-2 focus:ring-[#244F78]"
                     />
                   </div>
 
@@ -1671,7 +1677,7 @@ export default function SpatialTryOnStudio({
                         prescriptionNote: e.target.value,
                       }))
                     }
-                    className="w-full resize-none rounded-xl bg-[#F5F5F7] px-3 py-2 text-[12px] text-[#1D1D1F] placeholder:text-[#86868B] ring-1 ring-black/[0.06] focus:outline-none focus:ring-2 focus:ring-[#0071E3]"
+                    className="w-full resize-none rounded-xl bg-[#F4F7FB] px-3 py-2 text-[12px] text-[#102A43] placeholder:text-[#75889C] ring-1 ring-black/[0.06] focus:outline-none focus:ring-2 focus:ring-[#244F78]"
                   />
 
                   {orderError && (
@@ -1681,11 +1687,11 @@ export default function SpatialTryOnStudio({
                   )}
 
                   {orderResult && (
-                    <div className="rounded-xl bg-[#0D9488]/12 px-3 py-2 text-[11px] text-[#0D9488]">
+                    <div className="rounded-xl bg-[#4D6F8D]/12 px-3 py-2 text-[11px] text-[#4D6F8D]">
                       <p className="font-semibold">
                         Pesanan Berhasil: {orderResult.orderNumber}
                       </p>
-                      <p className="text-[#1D1D1F]/80">
+                      <p className="text-[#102A43]/80">
                         Status: {orderResult.lensOrderStatus} •{" "}
                         {formatRupiah(orderResult.totalAmount)}
                       </p>
@@ -1695,7 +1701,7 @@ export default function SpatialTryOnStudio({
                   <button
                     type="submit"
                     disabled={orderSubmitting}
-                    className="flex w-full items-center justify-center gap-1.5 rounded-full bg-[#1D1D1F] py-2.5 text-[12px] font-semibold text-white shadow-sm hover:bg-[#2C2C2E] disabled:opacity-60"
+                    className="flex w-full items-center justify-center gap-1.5 rounded-full bg-[#102A43] py-2.5 text-[12px] font-semibold text-white shadow-sm hover:bg-[#0B1F33] disabled:opacity-60"
                   >
                     {orderSubmitting ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1710,10 +1716,10 @@ export default function SpatialTryOnStudio({
               {/* Inspector Purchase Footer */}
               <div className="mt-4 flex items-center justify-between gap-2 border-t border-black/[0.07] pt-3">
                 <div>
-                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#6E6E73]">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#526579]">
                     Total Estimasi
                   </span>
-                  <span className="text-[15px] font-semibold text-[#1D1D1F] tabular-nums">
+                  <span className="text-[15px] font-semibold text-[#102A43] tabular-nums">
                     {formatRupiah(totalPrice)}
                   </span>
                 </div>
@@ -1727,8 +1733,8 @@ export default function SpatialTryOnStudio({
                     className={cn(
                       "inline-flex h-9 items-center gap-1 rounded-full px-3 text-[11px] font-semibold transition-colors",
                       addedFeedback
-                        ? "bg-[#0D9488] text-white"
-                        : "bg-[#F5F5F7] text-[#1D1D1F] ring-1 ring-black/[0.08] hover:bg-[#E8E8ED]"
+                        ? "bg-[#4D6F8D] text-white"
+                        : "bg-[#F4F7FB] text-[#102A43] ring-1 ring-black/[0.08] hover:bg-[#E5EDF5]"
                     )}
                   >
                     {addedFeedback ? (
@@ -1748,7 +1754,7 @@ export default function SpatialTryOnStudio({
                         setOrderError("");
                         setInspectorTab("pesan");
                       }}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#1D1D1F] px-3.5 text-[12px] font-semibold text-white hover:bg-[#2C2C2E]"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#102A43] px-3.5 text-[12px] font-semibold text-white hover:bg-[#0B1F33]"
                     >
                       <span>Pesan Frame Ini</span>
                     </motion.button>
@@ -1770,7 +1776,7 @@ export default function SpatialTryOnStudio({
                 className={cn(
                   "rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all tabular-nums",
                   carouselFilterMode === "ALL"
-                    ? "bg-white text-[#1D1D1F] shadow-sm"
+                    ? "bg-white text-[#102A43] shadow-sm"
                     : "text-white/75 hover:text-white"
                 )}
               >
@@ -1791,7 +1797,7 @@ export default function SpatialTryOnStudio({
                 className={cn(
                   "rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all tabular-nums",
                   carouselFilterMode === "RECOMMENDED"
-                    ? "bg-gradient-to-r from-[#0071E3] to-[#0D9488] text-white shadow-sm"
+                    ? "bg-gradient-to-r from-[#244F78] to-[#4D6F8D] text-white shadow-sm"
                     : "text-white/80 hover:text-white"
                 )}
               >
@@ -1809,7 +1815,7 @@ export default function SpatialTryOnStudio({
                 className="inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 rounded-full bg-neutral-900/72 px-3.5 py-1 text-[12px] font-medium text-white backdrop-blur-xl border border-white/15 shadow-sm hover:bg-neutral-900/85"
               >
                 {activeFrameRecommended ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#0071E3] to-[#0D9488] px-2.5 py-0.5 text-[10px] font-semibold text-white shadow-sm">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#244F78] to-[#4D6F8D] px-2.5 py-0.5 text-[10px] font-semibold text-white shadow-sm">
                     ✓ Cocok untuk Wajah {activeFaceReadableLabel}
                   </span>
                 ) : (
@@ -1822,7 +1828,7 @@ export default function SpatialTryOnStudio({
                 <span className="text-white/85 tabular-nums">
                   {formatRupiah(totalPrice)}
                 </span>
-                <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#38BDF8]">
+                <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#AFC8DF]">
                   {activeLens.id === "normal" ? "UV400" : activeLens.id}
                 </span>
               </button>
@@ -1870,8 +1876,8 @@ export default function SpatialTryOnStudio({
                     "relative flex h-14 w-14 shrink-0 snap-center flex-col items-center justify-center rounded-full backdrop-blur-2xl transition-all focus-visible:outline-none",
                     isSelected
                       ? isRecommended
-                        ? "bg-white text-[#1D1D1F] ring-2 ring-blue-500 ring-offset-2 ring-offset-black/60 shadow-[0_8px_24px_rgba(0,113,227,0.38)]"
-                        : "bg-white text-[#1D1D1F] ring-2 ring-white/80 ring-offset-2 ring-offset-black/50 shadow-[0_8px_24px_rgba(0,0,0,0.28)]"
+                        ? "bg-white text-[#102A43] ring-2 ring-blue-500 ring-offset-2 ring-offset-black/60 shadow-[0_8px_24px_rgba(0,113,227,0.38)]"
+                        : "bg-white text-[#102A43] ring-2 ring-white/80 ring-offset-2 ring-offset-black/50 shadow-[0_8px_24px_rgba(0,0,0,0.28)]"
                       : isRecommended
                         ? "bg-white/35 text-white ring-2 ring-blue-500 shadow-[0_4px_14px_rgba(0,113,227,0.25)] hover:bg-white/50"
                         : "bg-white/15 text-white/80 border border-white/20 hover:opacity-75"
@@ -1885,7 +1891,7 @@ export default function SpatialTryOnStudio({
                   {isRecommended && (
                     <span
                       aria-label="Direkomendasikan"
-                      className="pointer-events-none absolute -bottom-2 z-10 rounded-full bg-gradient-to-r from-[#0071E3] to-[#0D9488] px-1.5 py-[1px] text-[9px] font-bold tracking-tight text-white shadow-sm ring-1 ring-white/80"
+                      className="pointer-events-none absolute -bottom-2 z-10 rounded-full bg-gradient-to-r from-[#244F78] to-[#4D6F8D] px-1.5 py-[1px] text-[9px] font-bold tracking-tight text-white shadow-sm ring-1 ring-white/80"
                     >
                       Cocok
                     </span>
@@ -1948,7 +1954,7 @@ export default function SpatialTryOnStudio({
               transition={SPRING_TRANSITION}
               onClick={handleTakeSnapshot}
               aria-label="Ambil Foto Snapshot Try-On"
-              className="group flex h-[66px] w-[66px] items-center justify-center rounded-full border-[3.5px] border-white bg-transparent p-1 shadow-[0_8px_28px_rgba(0,0,0,0.3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]"
+              className="group flex h-[66px] w-[66px] items-center justify-center rounded-full border-[3.5px] border-white bg-transparent p-1 shadow-[0_8px_28px_rgba(0,0,0,0.3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#244F78]"
             >
               <span className="h-full w-full rounded-full bg-white transition-transform duration-150 group-active:scale-90" />
             </motion.button>
@@ -1965,7 +1971,7 @@ export default function SpatialTryOnStudio({
               className={cn(
                 "flex h-11 w-11 items-center justify-center rounded-full backdrop-blur-2xl border shadow-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white",
                 showInspector
-                  ? "bg-white text-[#1D1D1F] border-white"
+                  ? "bg-white text-[#102A43] border-white"
                   : "bg-neutral-900/65 text-white border-white/20 hover:bg-neutral-900/80"
               )}
             >
