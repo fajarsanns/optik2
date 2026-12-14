@@ -97,16 +97,16 @@ function GLTFGlassesMesh({ modelUrl }) {
     const normScale = (1.0 / Math.max(size.x, 0.001)) * 0.965;
     clonedScene.scale.multiplyScalar(normScale);
 
-    // Lock origin (0, 0, 0) at the front center of the nasal bridge, shifted -0.025 toward -Z
+    // Lock origin (0, 0, 0) at the front center of the nasal bridge, shifted -0.02 toward -Z
     clonedScene.position.set(
       -center.x * normScale,
       -center.y * normScale,
-      -box.max.z * normScale - 0.025
+      -box.max.z * normScale - 0.02
     );
 
     clonedScene.traverse((obj) => {
       if (obj.isMesh) {
-        obj.renderOrder = 1;
+        obj.renderOrder = 10;
         obj.frustumCulled = false;
         if (obj.material) {
           const nameLower = `${obj.name || ""} ${obj.material.name || ""}`.toLowerCase();
@@ -185,11 +185,11 @@ function ProceduralGlasses3D({
     shapeStyle === "round" || shapeStyle === "oval" ? 0.014 : 0.022;
 
   return (
-    <group renderOrder={1}>
+    <group renderOrder={10}>
       {[-0.24, 0.24].map((xPos, idx) => (
         <group key={idx} position={[xPos, -0.02, 0]}>
           {isSquare ? (
-            <mesh renderOrder={1}>
+            <mesh renderOrder={10}>
               <torusGeometry args={[rimRadius, tubeRadius, 16, 4]} />
               <meshStandardMaterial
                 color={frameColor}
@@ -198,7 +198,7 @@ function ProceduralGlasses3D({
               />
             </mesh>
           ) : (
-            <mesh renderOrder={1}>
+            <mesh renderOrder={10}>
               <torusGeometry args={[rimRadius, tubeRadius, 18, 42]} />
               <meshStandardMaterial
                 color={frameColor}
@@ -208,7 +208,7 @@ function ProceduralGlasses3D({
             </mesh>
           )}
 
-          <mesh position={[0, 0, -0.004]} renderOrder={1}>
+          <mesh position={[0, 0, -0.004]} renderOrder={10}>
             <circleGeometry args={[rimRadius * 0.94, 32]} />
             <meshPhysicalMaterial
               color={parsedLens.color}
@@ -328,13 +328,21 @@ export function FaceContactShadows() {
  * so temple hinges & outer arms remain thinly visible from the front while ear hooks
  * clip cleanly behind the ears.
  */
-export function HeadOccluder() {
+/**
+ * Invisible Anatomical Head & Ear Occluder
+ * (colorWrite: false, depthWrite: true, depthTest: true, side: THREE.FrontSide, renderOrder: -10)
+ * Placed inside the same rotating group as the glasses (glasses meshes use renderOrder = 10).
+ * Spans z = -0.15 to -1.15 with radiusX = 0.46 and radiusY = 0.75 so the far temple arm
+ * is always clipped by the depth buffer and never pokes through the eyes or lenses.
+ */
+export function HeadOccluder({ radiusX = 0.46 }) {
+  const backRadius = Math.max(0.32, radiusX - 0.03);
   return (
-    <group renderOrder={-1}>
+    <group renderOrder={-10}>
       <mesh
-        position={[0, -0.03, -0.72]}
-        scale={[0.405, 0.68, 0.34]}
-        renderOrder={-1}
+        position={[0, -0.02, -0.65]}
+        scale={[radiusX, 0.75, 0.5]}
+        renderOrder={-10}
       >
         <sphereGeometry args={[1, 32, 32]} />
         <meshBasicMaterial
@@ -346,12 +354,12 @@ export function HeadOccluder() {
       </mesh>
 
       <mesh
-        position={[0, -0.03, -0.76]}
+        position={[0, -0.02, -0.65]}
         rotation={[Math.PI / 2, 0, 0]}
-        scale={[1, 1, 0.68 / 0.405]}
-        renderOrder={-1}
+        scale={[1, 1, 0.75 / radiusX]}
+        renderOrder={-10}
       >
-        <cylinderGeometry args={[0.405, 0.385, 0.72, 36]} />
+        <cylinderGeometry args={[radiusX, backRadius, 1.0, 36]} />
         <meshBasicMaterial
           colorWrite={false}
           depthWrite={true}
@@ -368,6 +376,9 @@ export default function GlassesModel3D({
   color,
   lensTint,
   templeMultiplier = 1.0,
+  pitchOffset = -0.06,
+  liveOffsetY = 0,
+  liveOffsetZ = 0,
 }) {
   const baseTempleRatio = normalizeTempleRatio(frame?.templeLength ?? 1.0);
   const effectiveTemple = baseTempleRatio * templeMultiplier;
@@ -383,14 +394,22 @@ export default function GlassesModel3D({
   );
 
   if (!modelSrc) {
-    return <group rotation={[-0.065, 0, 0]}>{fallback}</group>;
+    return (
+      <group position={[0, liveOffsetY, liveOffsetZ]} rotation={[pitchOffset, 0, 0]}>
+        {fallback}
+      </group>
+    );
   }
 
   return (
     <ModelErrorBoundary modelUrl={modelSrc} fallback={fallback}>
       <Suspense fallback={fallback}>
-        {/* Natural optical pantoscopic tilt (-0.065 rad) so temples aim straight at the ears */}
-        <group rotation={[-0.065, 0, 0]} scale={[1, 1, effectiveTemple]}>
+        {/* Natural optical pantoscopic tilt & live Y/Z fine-tuning */}
+        <group
+          position={[0, liveOffsetY, liveOffsetZ]}
+          rotation={[pitchOffset, 0, 0]}
+          scale={[1, 1, effectiveTemple]}
+        >
           <GLTFGlassesMesh modelUrl={modelSrc} />
         </group>
       </Suspense>

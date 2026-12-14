@@ -16,23 +16,38 @@ let landmarkerPromise = null;
 let activeRunningMode = "VIDEO";
 
 /**
- * Filters out MediaPipe WASM's harmless C++ stdout/stderr INFO message
+ * Filters out MediaPipe WASM's harmless C++ stdout/stderr INFO/WARN messages
  * ("INFO: Created TensorFlow Lite XNNPACK delegate for CPU.") so Next.js dev overlay
- * does not flag it as a runtime error, while keeping all real errors intact.
+ * does not flag them as a runtime error, while keeping all real errors intact.
  */
+function shouldIgnoreTFLiteNoise(args) {
+  const combined = args
+    .map((a) => (typeof a === "string" ? a : String(a ?? "")))
+    .join(" ")
+    .trimStart();
+  return (
+    combined.includes("Created TensorFlow Lite XNNPACK delegate") ||
+    combined.includes("INFO: Created TensorFlow Lite") ||
+    combined.startsWith("INFO:")
+  );
+}
+
 function runWithoutTFLiteInfoNoise(fn) {
   const origError = console.error;
+  const origWarn = console.warn;
   console.error = (...args) => {
-    const first = typeof args[0] === "string" ? args[0] : "";
-    if (first.startsWith("INFO: Created TensorFlow Lite")) {
-      return;
-    }
+    if (shouldIgnoreTFLiteNoise(args)) return;
     origError.apply(console, args);
+  };
+  console.warn = (...args) => {
+    if (shouldIgnoreTFLiteNoise(args)) return;
+    origWarn.apply(console, args);
   };
   try {
     return fn();
   } finally {
     console.error = origError;
+    console.warn = origWarn;
   }
 }
 

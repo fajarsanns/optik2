@@ -129,7 +129,6 @@ const _zAxis = new THREE.Vector3();
 const _yAxis = new THREE.Vector3();
 const _rotMatrix = new THREE.Matrix4();
 const _targetQuat = new THREE.Quaternion();
-const _pitchOnlyEuler = new THREE.Euler(0, 0, 0, "YXZ");
 
 const CAMERA_FOV_DEG = 45;
 const CAMERA_DISTANCE = 2.0;
@@ -213,11 +212,6 @@ export function computeFacePoseFromMatrix({
 
   _rotMatrix.makeBasis(_xAxis, _yAxis, _zAxis);
   _targetQuat.setFromRotationMatrix(_rotMatrix);
-
-  // Invert ONLY Pitch (X-axis) in YXZ order without changing Yaw (Y) or Roll (Z)
-  _pitchOnlyEuler.setFromQuaternion(_targetQuat, "YXZ");
-  _pitchOnlyEuler.x = -_pitchOnlyEuler.x;
-  _targetQuat.setFromEuler(_pitchOnlyEuler);
 
   const templeDistance = _pLeftTemple.distanceTo(_pRightTemple);
   const worldScale = Math.max(templeDistance * 1.04, 0.25);

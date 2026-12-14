@@ -105,6 +105,11 @@ export default function SpatialTryOnStudio({
   const [noseOffsetY, setNoseOffsetY] = useState(0); // -18 to +18
   const [earDepthZ, setEarDepthZ] = useState(0); // -15 to +15
   const [templePct, setTemplePct] = useState(100); // 85 to 115
+  const [invertPitch, setInvertPitch] = useState(false);
+  const [pitchOffset, setPitchOffset] = useState(-0.06);
+  const [liveOffsetY, setLiveOffsetY] = useState(0);
+  const [liveOffsetZ, setLiveOffsetZ] = useState(0);
+  const [occluderRadiusX, setOccluderRadiusX] = useState(0.46);
   const [calibrationSaving, setCalibrationSaving] = useState(false);
   const [calibrationNotice, setCalibrationNotice] = useState(null);
 
@@ -556,6 +561,11 @@ export default function SpatialTryOnStudio({
     setNoseOffsetY(0);
     setEarDepthZ(0);
     setTemplePct(100);
+    setInvertPitch(false);
+    setPitchOffset(-0.06);
+    setLiveOffsetY(0);
+    setLiveOffsetZ(0);
+    setOccluderRadiusX(0.46);
     setCalibrationNotice(null);
   };
 
@@ -798,6 +808,11 @@ export default function SpatialTryOnStudio({
                 noseOffsetY={noseOffsetY}
                 earDepthZ={earDepthZ}
                 templeMultiplier={templePct / 100}
+                invertPitch={invertPitch}
+                pitchOffset={pitchOffset}
+                liveOffsetY={liveOffsetY}
+                liveOffsetZ={liveOffsetZ}
+                occluderRadiusX={occluderRadiusX}
                 onCanvasReady={(el) => {
                   threeCanvasRef.current = el;
                 }}
@@ -1257,8 +1272,105 @@ export default function SpatialTryOnStudio({
               </div>
 
               {inspectorTab === "kalibrasi" ? (
-                <div className="space-y-3">
+                <div className="space-y-2.5 max-h-[52vh] overflow-y-auto pr-1">
+                  {/* Live Invert Pitch Toggle */}
+                  <label className="flex cursor-pointer items-center justify-between rounded-2xl bg-[#F5F5F7]/85 px-3 py-2">
+                    <span className="text-[12px] font-medium text-[#1D1D1F]">
+                      Invert Pitch (Sumbu X)
+                    </span>
+                    <input
+                      type="checkbox"
+                      checked={invertPitch}
+                      onChange={(e) => setInvertPitch(e.target.checked)}
+                      className="h-4 w-4 accent-[#0071E3] rounded"
+                    />
+                  </label>
+
+                  {/* Pitch Offset / Pantoscopic Tilt */}
                   <div>
+                    <div className="flex items-center justify-between text-[12px] mb-1">
+                      <span className="font-medium text-[#1D1D1F]">
+                        Pitch Offset / Pantoscopic Tilt
+                      </span>
+                      <span className="font-semibold text-[#0071E3] tabular-nums">
+                        {pitchOffset > 0 ? `+${pitchOffset.toFixed(2)}` : pitchOffset.toFixed(2)} rad
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={-0.5}
+                      max={0.5}
+                      step={0.01}
+                      value={pitchOffset}
+                      onChange={(e) => setPitchOffset(Number(e.target.value))}
+                      className="ios-slider w-full"
+                    />
+                  </div>
+
+                  {/* Offset Y (Naik/Turun Bridge) */}
+                  <div>
+                    <div className="flex items-center justify-between text-[12px] mb-1">
+                      <span className="font-medium text-[#1D1D1F]">
+                        Offset Y (Naik/Turun Bridge)
+                      </span>
+                      <span className="font-semibold text-[#0071E3] tabular-nums">
+                        {liveOffsetY > 0 ? `+${liveOffsetY.toFixed(3)}` : liveOffsetY.toFixed(3)}
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={-0.2}
+                      max={0.2}
+                      step={0.005}
+                      value={liveOffsetY}
+                      onChange={(e) => setLiveOffsetY(Number(e.target.value))}
+                      className="ios-slider w-full"
+                    />
+                  </div>
+
+                  {/* Offset Z (Masuk/Keluar Wajah) */}
+                  <div>
+                    <div className="flex items-center justify-between text-[12px] mb-1">
+                      <span className="font-medium text-[#1D1D1F]">
+                        Offset Z (Masuk/Keluar Wajah)
+                      </span>
+                      <span className="font-semibold text-[#0071E3] tabular-nums">
+                        {liveOffsetZ > 0 ? `+${liveOffsetZ.toFixed(3)}` : liveOffsetZ.toFixed(3)}
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={-0.2}
+                      max={0.2}
+                      step={0.005}
+                      value={liveOffsetZ}
+                      onChange={(e) => setLiveOffsetZ(Number(e.target.value))}
+                      className="ios-slider w-full"
+                    />
+                  </div>
+
+                  {/* Lebar Occluder (radiusX) */}
+                  <div>
+                    <div className="flex items-center justify-between text-[12px] mb-1">
+                      <span className="font-medium text-[#1D1D1F]">
+                        Lebar Occluder (radiusX)
+                      </span>
+                      <span className="font-semibold text-[#0071E3] tabular-nums">
+                        {occluderRadiusX.toFixed(2)}
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0.3}
+                      max={0.55}
+                      step={0.01}
+                      value={occluderRadiusX}
+                      onChange={(e) => setOccluderRadiusX(Number(e.target.value))}
+                      className="ios-slider w-full"
+                    />
+                  </div>
+
+                  <div className="border-t border-black/[0.06] pt-2">
                     <div className="flex items-center justify-between text-[12px] mb-1">
                       <span className="font-medium text-[#1D1D1F]">Skala Bingkai</span>
                       <span className="font-semibold text-[#0071E3] tabular-nums">

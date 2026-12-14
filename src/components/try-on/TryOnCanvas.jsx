@@ -27,6 +27,8 @@ class EnvErrorBoundary extends Component {
   }
 }
 
+const _livePitchEuler = new THREE.Euler(0, 0, 0, "YXZ");
+
 function TrackedGlassesRig({
   poseRef,
   frame,
@@ -37,6 +39,11 @@ function TrackedGlassesRig({
   noseOffsetY = 0,
   earDepthZ = 0,
   templeMultiplier = 1.0,
+  invertPitch = false,
+  pitchOffset = -0.06,
+  liveOffsetY = 0,
+  liveOffsetZ = 0,
+  occluderRadiusX = 0.46,
 }) {
   const rigRef = useRef(null);
   const occluderRef = useRef(null);
@@ -71,6 +78,12 @@ function TrackedGlassesRig({
         pose.quaternion[2],
         pose.quaternion[3]
       );
+
+      if (invertPitch) {
+        _livePitchEuler.setFromQuaternion(targetQuat.current, "YXZ");
+        _livePitchEuler.x = -_livePitchEuler.x;
+        targetQuat.current.setFromEuler(_livePitchEuler);
+      }
 
       if (occluderRef.current && pose.headHeightRatio) {
         const heightScale = pose.headHeightRatio / 1.32;
@@ -122,7 +135,7 @@ function TrackedGlassesRig({
   return (
     <group ref={rigRef}>
       <group ref={occluderRef}>
-        <HeadOccluder />
+        <HeadOccluder radiusX={occluderRadiusX} />
       </group>
       <FaceContactShadows />
       <GlassesModel3D
@@ -130,6 +143,9 @@ function TrackedGlassesRig({
         color={color}
         lensTint={lensTint}
         templeMultiplier={templeMultiplier}
+        pitchOffset={pitchOffset}
+        liveOffsetY={liveOffsetY}
+        liveOffsetZ={liveOffsetZ}
       />
     </group>
   );
@@ -148,6 +164,11 @@ export default function TryOnCanvas({
   noseOffsetY,
   earDepthZ,
   templeMultiplier = 1.0,
+  invertPitch = false,
+  pitchOffset = -0.06,
+  liveOffsetY = 0,
+  liveOffsetZ = 0,
+  occluderRadiusX = 0.46,
   onCanvasReady,
   className = "",
 }) {
@@ -234,6 +255,11 @@ export default function TryOnCanvas({
           noseOffsetY={noseOffsetY}
           earDepthZ={earDepthZ}
           templeMultiplier={templeMultiplier}
+          invertPitch={invertPitch}
+          pitchOffset={pitchOffset}
+          liveOffsetY={liveOffsetY}
+          liveOffsetZ={liveOffsetZ}
+          occluderRadiusX={occluderRadiusX}
         />
       </Canvas>
     </div>
