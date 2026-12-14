@@ -118,12 +118,31 @@ const _basisRight = new THREE.Vector3();
 const _basisDown = new THREE.Vector3();
 const _basisUp = new THREE.Vector3();
 const _basisForward = new THREE.Vector3();
-const _basisOrthonormalMat = new THREE.Matrix4();
+const _pNose = new THREE.Vector3();
+const _pLeftTemple = new THREE.Vector3();
+const _pRightTemple = new THREE.Vector3();
+const _pForehead = new THREE.Vector3();
+const _pChin = new THREE.Vector3();
+const _xAxis = new THREE.Vector3();
+const _upRaw = new THREE.Vector3();
+const _zAxis = new THREE.Vector3();
+const _yAxis = new THREE.Vector3();
+const _rotMatrix = new THREE.Matrix4();
+const _targetQuat = new THREE.Quaternion();
+const _pitchOnlyEuler = new THREE.Euler(0, 0, 0, "YXZ");
+
+const CAMERA_FOV_DEG = 45;
+const CAMERA_DISTANCE = 2.0;
 
 /**
- * Compute 6-DoF head pose directly from MediaPipe normalized landmarks using a clean
- * orthonormal face basis (rightVec: 234<->454, downVec: 10->152, upVec: -downVec,
- * forwardVec: rightVec x upVec) and nasal bridge landmark 168 projected to mirrored screen.
+ * 3-Point Rigid Anatomical Face Surface Binding:
+ * Projects 4 mirrored facial landmarks (168 nose, 234/454 temples, 10 forehead, 152 chin)
+ * directly into the PerspectiveCamera(fov=45, position=[0,0,2]) world space:
+ * - P_nose (168) -> absolute bridge position
+ * - xAxis = normalize(P_rightTemple - P_leftTemple)
+ * - upRaw = normalize(P_forehead - P_chin)
+ * - zAxis = normalize(xAxis x upRaw), yAxis = normalize(zAxis x xAxis)
+ * - scale = P_leftTemple.distanceTo(P_rightTemple) * 1.04
  */
 export function computeFacePoseFromMatrix({
   landmarks,
@@ -137,84 +156,82 @@ export function computeFacePoseFromMatrix({
     return null;
   }
 
-  const lm234 = landmarks[234];
-  const lm454 = landmarks[454];
-  const lm10 = landmarks[10];
-  const lm152 = landmarks[152];
-  const lm168 = landmarks[168];
-
-  // Map normalized [0..1] landmark to mirrored Three.js right-handed space (+X right, +Y up, +Z toward camera)
-  const toThree = (lm, out) => {
-    const sx = (mirrored ? 1 - lm.x : lm.x) * mediaWidth;
-    const sy = lm.y * mediaHeight;
-    const sz = (lm.z || 0) * mediaWidth;
-    return out.set(sx, -sy, -sz);
-  };
-
-  // Order screen-left vs screen-right temple so rightVec always points +X (screen-right)
-  const x234 = mirrored ? 1 - lm234.x : lm234.x;
-  const x454 = mirrored ? 1 - lm454.x : lm454.x;
-  const leftTempleLm = x234 <= x454 ? lm234 : lm454;
-  const rightTempleLm = x234 <= x454 ? lm454 : lm234;
-
-  toThree(leftTempleLm, _basisLeftTemple);
-  toThree(rightTempleLm, _basisRightTemple);
-  toThree(lm10, _basisForehead);
-  toThree(lm152, _basisChin);
-
-  _basisRight.subVectors(_basisRightTemple, _basisLeftTemple).normalize();
-  _basisDown.subVectors(_basisChin, _basisForehead).normalize();
-  _basisUp.copy(_basisDown).negate();
-  _basisForward.crossVectors(_basisRight, _basisUp).normalize();
-  // Re-orthogonalize upVec so (rightVec, upVec, forwardVec) forms a strict orthonormal basis
-  _basisUp.crossVectors(_basisForward, _basisRight).normalize();
-
-  _basisOrthonormalMat.makeBasis(_basisRight, _basisUp, _basisForward);
-  const quat = new THREE.Quaternion().setFromRotationMatrix(_basisOrthonormalMat);
-
-  // Project nasal bridge landmark 168 onto CSS object-cover viewport [0..1]
-  const bridgePxX = (mirrored ? 1 - lm168.x : lm168.x) * mediaWidth;
-  const bridgePxY = lm168.y * mediaHeight;
-
-  // 3D Euclidean temple-to-temple width (234 <-> 454) * 1.04 & head height (10 <-> 152)
-  const templeWidthPx = Math.hypot(
-    (lm454.x - lm234.x) * mediaWidth,
-    (lm454.y - lm234.y) * mediaHeight,
-    ((lm454.z || 0) - (lm234.z || 0)) * mediaWidth
-  );
-  const headHeightPx = Math.hypot(
-    (lm152.x - lm10.x) * mediaWidth,
-    (lm152.y - lm10.y) * mediaHeight,
-    ((lm152.z || 0) - (lm10.z || 0)) * mediaWidth
-  );
-  const headHeightRatio = Math.max(
-    1.12,
-    Math.min(1.55, headHeightPx / Math.max(templeWidthPx, 1))
-  );
-  const effectiveFaceWidthPx = templeWidthPx * 1.04;
-
-  // Account for CSS object-cover scaling & cropping
   const cw = containerWidth > 0 ? containerWidth : mediaWidth;
   const ch = containerHeight > 0 ? containerHeight : mediaHeight;
+  const aspect = cw / Math.max(ch, 1);
+
+  const vFov = THREE.MathUtils.degToRad(CAMERA_FOV_DEG);
+  const heightAtDepth = 2 * Math.tan(vFov / 2) * CAMERA_DISTANCE;
+  const widthAtDepth = heightAtDepth * aspect;
+
+  // CSS object-cover mapping from normalized media [0..1] to container [0..1]
   const coverScale = Math.max(cw / mediaWidth, ch / mediaHeight);
   const renderedW = mediaWidth * coverScale;
   const renderedH = mediaHeight * coverScale;
   const cropOffsetX = (renderedW - cw) * 0.5;
   const cropOffsetY = (renderedH - ch) * 0.5;
+  const zWorldScale = (renderedW / cw) * widthAtDepth;
 
-  const normX = (bridgePxX * coverScale - cropOffsetX) / cw;
-  const normY = (bridgePxY * coverScale - cropOffsetY) / ch;
-  const faceWidthNorm = (effectiveFaceWidthPx * coverScale) / cw;
+  // Convert normalized landmark (mx = 1 - x if mirrored, my = y, mz = -z) to Three.js camera world space
+  const toWorld3D = (lm, out) => {
+    const mx = mirrored ? 1 - lm.x : lm.x;
+    const my = lm.y;
+    const mz = -(lm.z || 0);
+
+    const screenX = (mx * renderedW - cropOffsetX) / cw;
+    const screenY = (my * renderedH - cropOffsetY) / ch;
+
+    const wx = (screenX - 0.5) * widthAtDepth;
+    const wy = (0.5 - screenY) * heightAtDepth;
+    const wz = mz * zWorldScale;
+    return out.set(wx, wy, wz);
+  };
+
+  const lm168 = landmarks[168];
+  const lm234 = landmarks[234];
+  const lm454 = landmarks[454];
+  const lm10 = landmarks[10];
+  const lm152 = landmarks[152];
+
+  // Order screen-left vs screen-right temple so xAxis always points +X (screen-right)
+  const mx234 = mirrored ? 1 - lm234.x : lm234.x;
+  const mx454 = mirrored ? 1 - lm454.x : lm454.x;
+  const leftTempleLm = mx234 <= mx454 ? lm234 : lm454;
+  const rightTempleLm = mx234 <= mx454 ? lm454 : lm234;
+
+  toWorld3D(lm168, _pNose);
+  toWorld3D(leftTempleLm, _pLeftTemple);
+  toWorld3D(rightTempleLm, _pRightTemple);
+  toWorld3D(lm10, _pForehead);
+  toWorld3D(lm152, _pChin);
+
+  // Orthonormal rigid face basis directly from physical facial vectors (no Euler pitch/yaw/roll)
+  _xAxis.subVectors(_pRightTemple, _pLeftTemple).normalize();
+  _upRaw.subVectors(_pForehead, _pChin).normalize();
+  _zAxis.crossVectors(_xAxis, _upRaw).normalize();
+  _yAxis.crossVectors(_zAxis, _xAxis).normalize();
+
+  _rotMatrix.makeBasis(_xAxis, _yAxis, _zAxis);
+  _targetQuat.setFromRotationMatrix(_rotMatrix);
+
+  // Invert ONLY Pitch (X-axis) in YXZ order without changing Yaw (Y) or Roll (Z)
+  _pitchOnlyEuler.setFromQuaternion(_targetQuat, "YXZ");
+  _pitchOnlyEuler.x = -_pitchOnlyEuler.x;
+  _targetQuat.setFromEuler(_pitchOnlyEuler);
+
+  const templeDistance = _pLeftTemple.distanceTo(_pRightTemple);
+  const worldScale = Math.max(templeDistance * 1.04, 0.25);
+  const headHeight = _pForehead.distanceTo(_pChin);
+  const headHeightRatio = Math.max(
+    1.12,
+    Math.min(1.55, headHeight / Math.max(templeDistance, 0.001))
+  );
 
   return {
-    normX,
-    normY,
-    depthZ: 4.2,
-    faceWidthNorm,
-    templeWidth: templeWidthPx,
+    position: [_pNose.x, _pNose.y, 0],
+    quaternion: [_targetQuat.x, _targetQuat.y, _targetQuat.z, _targetQuat.w],
+    scale: worldScale,
     headHeightRatio,
-    quaternion: [quat.x, quat.y, quat.z, quat.w],
-    bridgeZ: lm168.z || 0,
   };
 }
 

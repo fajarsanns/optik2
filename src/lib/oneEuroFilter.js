@@ -14,7 +14,7 @@ function exponentialSmoothing(a, x, prevX) {
 }
 
 export class OneEuroFilter {
-  constructor(minCutoff = 1.2, beta = 0.12, dCutoff = 1.0) {
+  constructor(minCutoff = 1.5, beta = 0.08, dCutoff = 1.0) {
     this.minCutoff = minCutoff;
     this.beta = beta;
     this.dCutoff = dCutoff;
@@ -40,7 +40,7 @@ export class OneEuroFilter {
     const dxHat = exponentialSmoothing(aD, dx, this.dxPrev);
 
     const cutoff = this.minCutoff + this.beta * Math.abs(dxHat);
-    const a = smoothingFactor(te, cutoff);
+    const a = Math.min(0.95, smoothingFactor(te, cutoff));
     const xHat = exponentialSmoothing(a, x, this.xPrev);
 
     this.xPrev = xHat;
@@ -53,7 +53,7 @@ export class OneEuroFilter {
  * Adaptive One-Euro style filter for THREE.Quaternion using angular velocity.
  */
 export class OneEuroQuaternionFilter {
-  constructor(minCutoff = 1.4, beta = 0.18) {
+  constructor(minCutoff = 1.5, beta = 0.14) {
     this.minCutoff = minCutoff;
     this.beta = beta;
     this.qPrev = null;
@@ -79,7 +79,7 @@ export class OneEuroQuaternionFilter {
     const angle = this.qPrev.angleTo(qTarget);
     const angularVel = angle / te;
     const cutoff = this.minCutoff + this.beta * angularVel;
-    const alpha = smoothingFactor(te, cutoff);
+    const alpha = Math.min(0.95, smoothingFactor(te, cutoff));
 
     this.qPrev.slerp(qTarget, alpha);
     out.copy(this.qPrev);

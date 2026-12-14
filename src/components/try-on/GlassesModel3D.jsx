@@ -33,46 +33,78 @@ class ModelErrorBoundary extends Component {
 }
 
 /**
- * Loads a Tripo3D .glb model and normalizes its pivot & scale via THREE.Box3
- * so the nasal bridge sits at origin (0, 0, 0) with front lenses facing +Z
- * and temple arms extending toward -Z.
+ * Checks whether the glasses bridge (center-X vertices) lies toward -Z instead of +Z,
+ * so Tripo3D models exported facing -Z are rotated 180deg around Y before Box3 normalization.
+ */
+function isModelFacingNegativeZ(root, box, size, center) {
+  let centerSumZ = 0;
+  let centerCount = 0;
+  const xThreshold = size.x * 0.18;
+  const v = new THREE.Vector3();
+
+  root.traverse((obj) => {
+    if (!obj.isMesh || !obj.geometry?.attributes?.position) return;
+    const posAttr = obj.geometry.attributes.position;
+    const step = Math.max(1, Math.floor(posAttr.count / 600));
+    for (let i = 0; i < posAttr.count; i += step) {
+      v.fromBufferAttribute(posAttr, i).applyMatrix4(obj.matrixWorld);
+      if (Math.abs(v.x - center.x) < xThreshold) {
+        centerSumZ += v.z;
+        centerCount += 1;
+      }
+    }
+  });
+
+  if (centerCount === 0) return false;
+  const bridgeMeanZ = centerSumZ / centerCount;
+  return bridgeMeanZ < center.z - size.z * 0.05;
+}
+
+/**
+ * Loads a Tripo3D .glb model, normalizes width (size.x) to 1.0 unit,
+ * ensures front lenses face +Z and temples extend -Z, and locks the pivot (0, 0, 0)
+ * strictly at the front center of the nasal bridge (-center.x, -center.y, -box.max.z).
  */
 function GLTFGlassesMesh({ modelUrl }) {
   const { scene } = useGLTF(modelUrl);
 
   const normalizedScene = useMemo(() => {
-    const cloned = scene.clone(true);
-    cloned.updateMatrixWorld(true);
+    const clonedScene = scene.clone(true);
+    clonedScene.updateMatrixWorld(true);
 
-    const box = new THREE.Box3().setFromObject(cloned);
-    const size = new THREE.Vector3();
-    const center = new THREE.Vector3();
-    box.getSize(size);
-    box.getCenter(center);
+    let box = new THREE.Box3().setFromObject(clonedScene);
+    let size = box.getSize(new THREE.Vector3());
+    let center = box.getCenter(new THREE.Vector3());
 
-    // If a GLB model has depth along X instead of Z (width < depth * 0.65), rotate it to face +Z
+    // Orient sideways-exported models so horizontal width aligns with X
     if (size.x < size.z * 0.65) {
-      cloned.rotation.y = Math.PI * 0.5;
-      cloned.updateMatrixWorld(true);
-      box.setFromObject(cloned);
-      box.getSize(size);
-      box.getCenter(center);
+      clonedScene.rotation.y += Math.PI * 0.5;
+      clonedScene.updateMatrixWorld(true);
+      box = new THREE.Box3().setFromObject(clonedScene);
+      size = box.getSize(new THREE.Vector3());
+      center = box.getCenter(new THREE.Vector3());
     }
 
-    const maxWidth = Math.max(size.x, 0.001);
-    const scaleFactor = 1.0 / maxWidth;
+    // Flip 180deg if front bridge faces -Z instead of +Z
+    if (isModelFacingNegativeZ(clonedScene, box, size, center)) {
+      clonedScene.rotation.y += Math.PI;
+      clonedScene.updateMatrixWorld(true);
+      box = new THREE.Box3().setFromObject(clonedScene);
+      size = box.getSize(new THREE.Vector3());
+      center = box.getCenter(new THREE.Vector3());
+    }
 
-    cloned.scale.multiplyScalar(scaleFactor);
+    const normScale = (1.0 / Math.max(size.x, 0.001)) * 0.965;
+    clonedScene.scale.multiplyScalar(normScale);
 
-    // Pivot locked strictly at the front center of the nasal bridge:
-    // x = -center.x, y = -center.y, z = -box.max.z
-    cloned.position.set(
-      -center.x * scaleFactor,
-      -center.y * scaleFactor,
-      -box.max.z * scaleFactor
+    // Lock origin (0, 0, 0) at the front center of the nasal bridge, shifted -0.025 toward -Z
+    clonedScene.position.set(
+      -center.x * normScale,
+      -center.y * normScale,
+      -box.max.z * normScale - 0.025
     );
 
-    cloned.traverse((obj) => {
+    clonedScene.traverse((obj) => {
       if (obj.isMesh) {
         obj.renderOrder = 1;
         obj.frustumCulled = false;
@@ -87,7 +119,9 @@ function GLTFGlassesMesh({ modelUrl }) {
 
           if (isLens) {
             obj.material = new THREE.MeshPhysicalMaterial({
-              color: obj.material.color ? obj.material.color.clone() : new THREE.Color("#E5F2FF"),
+              color: obj.material.color
+                ? obj.material.color.clone()
+                : new THREE.Color("#E5F2FF"),
               transparent: true,
               opacity: 0.14,
               roughness: 0.08,
@@ -108,7 +142,7 @@ function GLTFGlassesMesh({ modelUrl }) {
       }
     });
 
-    return cloned;
+    return clonedScene;
   }, [scene]);
 
   return <primitive object={normalizedScene} />;
@@ -122,7 +156,6 @@ function normalizeTempleRatio(templeLength) {
 
 /**
  * Procedural 3D Glasses Fallback (normalized width = 1.0, front facing +Z, temples extending -Z)
- * Rendered automatically when a frame's .glb file is not yet placed in public/models/.
  */
 function ProceduralGlasses3D({
   shapeStyle = "panto",
@@ -137,12 +170,12 @@ function ProceduralGlasses3D({
 
   const parsedLens = useMemo(() => {
     if (lensTint.includes("0, 113, 227")) {
-      return { color: "#38BDF8", opacity: 0.24 };
+      return { color: "#38BDF8" };
     }
     if (lensTint.includes("29, 29, 31")) {
-      return { color: "#1D1D1F", opacity: 0.56 };
+      return { color: "#1D1D1F" };
     }
-    return { color: "#E5F2FF", opacity: 0.16 };
+    return { color: "#E5F2FF" };
   }, [lensTint]);
 
   const isSquare = shapeStyle === "square" || shapeStyle === "browline";
@@ -235,10 +268,6 @@ function ProceduralGlasses3D({
   );
 }
 
-/**
- * Procedural soft-feathered radial shadow texture for natural contact shadows
- * under the front rim and along the temples.
- */
 function createSoftShadowTexture() {
   if (typeof document === "undefined") return null;
   const canvas = document.createElement("canvas");
@@ -260,8 +289,8 @@ function createSoftShadowTexture() {
 }
 
 /**
- * Subtle Ambient Occlusion / Soft Contact Shadows (opacity: 0.22) behind the lower rims
- * and along the inner sides of both temple arms for realistic skin contact.
+ * Soft Contact Shadow (opacity: 0.16) directly beneath the lower lens rims
+ * so the 3D frame blends naturally into the user's skin lighting.
  */
 export function FaceContactShadows() {
   const shadowTex = useMemo(() => createSoftShadowTexture(), []);
@@ -270,7 +299,6 @@ export function FaceContactShadows() {
 
   return (
     <group renderOrder={0}>
-      {/* Soft shadow right behind left & right lower rims */}
       {[-0.22, 0.22].map((xPos, idx) => (
         <mesh
           key={`rim-shadow-${idx}`}
@@ -282,29 +310,9 @@ export function FaceContactShadows() {
           <meshBasicMaterial
             map={shadowTex}
             transparent
-            opacity={0.22}
+            opacity={0.16}
             depthWrite={false}
             depthTest={true}
-          />
-        </mesh>
-      ))}
-
-      {/* Soft contact shadows along inner left & right temples */}
-      {[-0.45, 0.45].map((xPos, idx) => (
-        <mesh
-          key={`temple-shadow-${idx}`}
-          position={[xPos, -0.02, -0.29]}
-          rotation={[0, xPos < 0 ? Math.PI / 2 : -Math.PI / 2, 0]}
-          renderOrder={0}
-        >
-          <planeGeometry args={[0.5, 0.09]} />
-          <meshBasicMaterial
-            map={shadowTex}
-            transparent
-            opacity={0.22}
-            depthWrite={false}
-            depthTest={true}
-            side={THREE.DoubleSide}
           />
         </mesh>
       ))}
@@ -315,70 +323,40 @@ export function FaceContactShadows() {
 /**
  * Invisible Anatomical Head & Ear Occluder
  * (colorWrite: false, depthWrite: true, depthTest: true, renderOrder: -1)
- * Automatically scales vertically in TryOnCanvas via landmark 10<->152 / 234<->454 ratio.
- *
- * 1. Nasal Bridge & Front Cheek Contour (z = -0.02 to -0.24): blends tightly with nose pads.
- * 2. Ear-Level Side-Head Occluder (z = -0.38 to -1.30, radiusX = 0.44): lets front temple
- *    arms remain thinly visible from the front, reach the top of the ear when turning,
- *    and clip cleanly behind the ear.
+ * Placed inside the same rotating group as the glasses (glasses meshes use renderOrder = 1).
+ * Uses radiusX = 0.405, radiusY = 0.68 with front edge at z = -0.38 (-0.72 + 0.34 = -0.38)
+ * so temple hinges & outer arms remain thinly visible from the front while ear hooks
+ * clip cleanly behind the ears.
  */
 export function HeadOccluder() {
   return (
     <group renderOrder={-1}>
-      {/* Nasal Bridge Contour Occluder: front at z = -0.02, back at z = -0.24 */}
       <mesh
-        position={[0, -0.055, -0.13]}
-        scale={[0.14, 0.24, 0.11]}
+        position={[0, -0.03, -0.72]}
+        scale={[0.405, 0.68, 0.34]}
         renderOrder={-1}
       >
-        <sphereGeometry args={[1, 24, 24]} />
+        <sphereGeometry args={[1, 32, 32]} />
         <meshBasicMaterial
           colorWrite={false}
           depthWrite={true}
           depthTest={true}
+          side={THREE.FrontSide}
         />
       </mesh>
 
-      {/* Front Cheek Contour Occluder: z = -0.08 to -0.24 */}
       <mesh
-        position={[0, -0.13, -0.16]}
-        scale={[0.34, 0.26, 0.08]}
-        renderOrder={-1}
-      >
-        <sphereGeometry args={[1, 24, 24]} />
-        <meshBasicMaterial
-          colorWrite={false}
-          depthWrite={true}
-          depthTest={true}
-        />
-      </mesh>
-
-      {/* Ear-Level Side-Head Cylinder: z = -0.38 to z = -1.30 (length 0.92, center -0.84) */}
-      <mesh
-        position={[0, -0.02, -0.84]}
+        position={[0, -0.03, -0.76]}
         rotation={[Math.PI / 2, 0, 0]}
-        scale={[1, 1, 1.18]}
+        scale={[1, 1, 0.68 / 0.405]}
         renderOrder={-1}
       >
-        <cylinderGeometry args={[0.44, 0.415, 0.92, 36]} />
+        <cylinderGeometry args={[0.405, 0.385, 0.72, 36]} />
         <meshBasicMaterial
           colorWrite={false}
           depthWrite={true}
           depthTest={true}
-        />
-      </mesh>
-
-      {/* Cranium / Back-Head Dome Cap (front edge at -0.84 + 0.44*1.04 = -0.3824) */}
-      <mesh
-        position={[0, 0.04, -0.84]}
-        scale={[1, 1.16, 1.04]}
-        renderOrder={-1}
-      >
-        <sphereGeometry args={[0.44, 32, 32]} />
-        <meshBasicMaterial
-          colorWrite={false}
-          depthWrite={true}
-          depthTest={true}
+          side={THREE.FrontSide}
         />
       </mesh>
     </group>
@@ -405,13 +383,14 @@ export default function GlassesModel3D({
   );
 
   if (!modelSrc) {
-    return fallback;
+    return <group rotation={[-0.065, 0, 0]}>{fallback}</group>;
   }
 
   return (
     <ModelErrorBoundary modelUrl={modelSrc} fallback={fallback}>
       <Suspense fallback={fallback}>
-        <group scale={[1, 1, effectiveTemple]}>
+        {/* Natural optical pantoscopic tilt (-0.065 rad) so temples aim straight at the ears */}
+        <group rotation={[-0.065, 0, 0]} scale={[1, 1, effectiveTemple]}>
           <GLTFGlassesMesh modelUrl={modelSrc} />
         </group>
       </Suspense>

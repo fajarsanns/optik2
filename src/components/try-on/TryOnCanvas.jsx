@@ -1,17 +1,13 @@
 "use client";
 
 import React, { Component, Suspense, useEffect, useRef } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
 import GlassesModel3D, {
   FaceContactShadows,
   HeadOccluder,
 } from "@/components/try-on/GlassesModel3D";
-import {
-  OneEuroFilter,
-  OneEuroQuaternionFilter,
-} from "@/lib/oneEuroFilter";
 
 class EnvErrorBoundary extends Component {
   constructor(props) {
@@ -46,62 +42,36 @@ function TrackedGlassesRig({
   const occluderRef = useRef(null);
   const hasInitializedPoseRef = useRef(false);
   const lastSnapTokenRef = useRef(null);
-  const { camera, size } = useThree();
-
-  // One-Euro Filters for zero-jitter stillness & zero-lag fast head turns
-  const filterX = useRef(new OneEuroFilter(1.2, 0.14));
-  const filterY = useRef(new OneEuroFilter(1.2, 0.14));
-  const filterZ = useRef(new OneEuroFilter(1.0, 0.1));
-  const filterScale = useRef(new OneEuroFilter(1.1, 0.12));
-  const filterQuat = useRef(new OneEuroQuaternionFilter(1.4, 0.2));
 
   const targetPos = useRef(new THREE.Vector3());
   const targetQuat = useRef(new THREE.Quaternion());
-  const filteredQuat = useRef(new THREE.Quaternion());
 
-  useFrame((_, delta) => {
+  useFrame(() => {
     if (!rigRef.current) return;
 
     const pose = poseRef?.current;
     const frameScale = frame?.defaultScale ?? 1;
     const userScale = scalePct / 100;
     const offX = (frame?.offsetX ?? 0) + noseOffsetX * 0.012;
-    const baseOffsetY = 0.015 + (frame?.offsetY ?? 0);
-    const baseOffsetZ = -0.07;
+    const offY = frame?.offsetY ?? 0;
+    const offZ = frame?.offsetZ ?? 0;
 
-    const aspect = size.width / Math.max(size.height, 1);
-    const halfFovRad = THREE.MathUtils.degToRad((camera.fov || 45) * 0.5);
+    if (pose && pose.position && pose.quaternion) {
+      const finalScale = pose.scale * frameScale * userScale;
 
-    if (pose) {
-      // 1:1 PerspectiveCamera frustum projection at the real Z depth from MediaPipe's matrix
-      const depthZ = pose.depthZ ?? 4.2;
-      const frustumHeight = 2 * depthZ * Math.tan(halfFovRad);
-      const frustumWidth = frustumHeight * aspect;
-
-      const baseWorldWidth = Math.max(
-        pose.faceWidthNorm * frustumWidth,
-        0.4
+      targetPos.current.set(
+        pose.position[0] + offX * finalScale,
+        pose.position[1] + offY * finalScale + noseOffsetY * 0.012 * finalScale,
+        pose.position[2] + (offZ - 0.03) * finalScale - earDepthZ * 0.015 * finalScale
       );
-      const finalScale = baseWorldWidth * frameScale * userScale;
 
-      const worldX = (pose.normX - 0.5) * frustumWidth + offX * finalScale;
-      const worldY =
-        (0.5 - pose.normY) * frustumHeight +
-        baseOffsetY * finalScale +
-        noseOffsetY * 0.012 * finalScale;
-      const worldZ =
-        -depthZ + baseOffsetZ * finalScale - earDepthZ * 0.015 * finalScale;
+      targetQuat.current.set(
+        pose.quaternion[0],
+        pose.quaternion[1],
+        pose.quaternion[2],
+        pose.quaternion[3]
+      );
 
-      if (pose.quaternion) {
-        targetQuat.current.set(
-          pose.quaternion[0],
-          pose.quaternion[1],
-          pose.quaternion[2],
-          pose.quaternion[3]
-        );
-      }
-
-      // Dynamically adapt HeadOccluder vertical height to landmark 10 <-> 152 ratio
       if (occluderRef.current && pose.headHeightRatio) {
         const heightScale = pose.headHeightRatio / 1.32;
         occluderRef.current.scale.set(1, heightScale, 1);
@@ -110,51 +80,42 @@ function TrackedGlassesRig({
       const isNewSnap =
         pose.snapToken != null && pose.snapToken !== lastSnapTokenRef.current;
 
+      // Instant snap (alpha = 1.0) on first detection or after face re-appears
       if (!hasInitializedPoseRef.current || isNewSnap) {
         hasInitializedPoseRef.current = true;
         lastSnapTokenRef.current = pose.snapToken ?? null;
-
-        filterX.current.reset(worldX);
-        filterY.current.reset(worldY);
-        filterZ.current.reset(worldZ);
-        filterScale.current.reset(finalScale);
-        filterQuat.current.reset(targetQuat.current);
-
-        rigRef.current.position.set(worldX, worldY, worldZ);
+        rigRef.current.position.copy(targetPos.current);
         rigRef.current.quaternion.copy(targetQuat.current);
         rigRef.current.scale.setScalar(finalScale);
         return;
       }
 
-      targetPos.current.set(worldX, worldY, worldZ);
-      rigRef.current.position.lerp(targetPos.current, 0.65);
-      rigRef.current.quaternion.slerp(targetQuat.current, 0.55);
+      // Velocity-adaptive smoothing: alpha = 0.85 when moving, 0.45 when still
+      const posDelta = rigRef.current.position.distanceTo(targetPos.current);
+      const rotDelta = rigRef.current.quaternion.angleTo(targetQuat.current);
+      const isMoving = posDelta > 0.018 || rotDelta > 0.05;
+      const alpha = isMoving ? 0.85 : 0.45;
 
-      const nextScale = THREE.MathUtils.lerp(
-        rigRef.current.scale.x,
-        finalScale,
-        0.6
+      rigRef.current.position.lerp(targetPos.current, alpha);
+      rigRef.current.quaternion.slerp(targetQuat.current, alpha);
+      rigRef.current.scale.setScalar(
+        THREE.MathUtils.lerp(rigRef.current.scale.x, finalScale, alpha)
       );
-      rigRef.current.scale.setScalar(nextScale);
     } else {
       hasInitializedPoseRef.current = false;
-      const depthZ = 4.2;
-      const frustumHeight = 2 * depthZ * Math.tan(halfFovRad);
-      const fallbackScale = 1.45 * frameScale * userScale;
-
-      const fx = filterX.current.filter(offX, delta);
-      const fy = filterY.current.filter(
-        0.08 * frustumHeight + baseOffsetY * fallbackScale + noseOffsetY * 0.012,
-        delta
+      const fallbackScale = 0.68 * frameScale * userScale;
+      targetPos.current.set(
+        offX,
+        0.12 + offY * fallbackScale + noseOffsetY * 0.012,
+        0
       );
-      const fz = filterZ.current.filter(-depthZ, delta);
-      const fs = filterScale.current.filter(fallbackScale, delta);
       targetQuat.current.identity();
-      filterQuat.current.filter(targetQuat.current, delta, filteredQuat.current);
 
-      rigRef.current.position.set(fx, fy, fz);
-      rigRef.current.quaternion.copy(filteredQuat.current);
-      rigRef.current.scale.setScalar(fs);
+      rigRef.current.position.lerp(targetPos.current, 0.45);
+      rigRef.current.quaternion.slerp(targetQuat.current, 0.45);
+      rigRef.current.scale.setScalar(
+        THREE.MathUtils.lerp(rigRef.current.scale.x, fallbackScale, 0.45)
+      );
     }
   });
 
@@ -209,7 +170,7 @@ export default function TryOnCanvas({
     <div className={`pointer-events-none absolute inset-0 z-20 ${className}`}>
       <Canvas
         dpr={[1, 1.5]}
-        camera={{ position: [0, 0, 0], fov: 45, near: 0.1, far: 50 }}
+        camera={{ fov: 45, near: 0.01, far: 100, position: [0, 0, 2] }}
         gl={{
           alpha: true,
           antialias: true,
@@ -217,6 +178,7 @@ export default function TryOnCanvas({
           powerPreference: "high-performance",
         }}
         onCreated={({ gl }) => {
+          gl.sortObjects = true;
           glRef.current = gl;
           onCanvasReady?.(gl.domElement);
         }}

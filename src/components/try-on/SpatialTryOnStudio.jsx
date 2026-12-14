@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Camera,
@@ -23,11 +23,33 @@ import SpatialFaceBust from "@/components/ui/SpatialFaceBust";
 import EyewearRenderer from "@/components/ui/EyewearRenderer";
 import TryOnCanvas from "@/components/try-on/TryOnCanvas";
 import { useFacePose3D } from "@/hooks/useFacePose3D";
+import { FACE_UI_TO_ENUM } from "@/lib/frameMapper";
 import { LENS_OPTIONS, STUDIO_MODELS } from "@/lib/mock-frames";
 import { cn, formatRupiah, SPRING_TRANSITION } from "@/lib/utils";
 
+const FACE_SHAPE_OPTIONS = [
+  { value: "AUTO", label: "Deteksi AI Otomatis", shortLabel: "Auto AI" },
+  { value: "OVAL", label: "Oval", shortLabel: "Oval" },
+  { value: "ROUND", label: "Bulat (Round)", shortLabel: "Bulat" },
+  { value: "SQUARE", label: "Kotak (Square)", shortLabel: "Kotak" },
+  { value: "HEART", label: "Hati (Heart)", shortLabel: "Hati" },
+  { value: "OBLONG", label: "Panjang (Oblong)", shortLabel: "Panjang" },
+];
+
+function getFrameRecommendationRank(frame, faceShapeEnum) {
+  if (!frame || !faceShapeEnum) return 0;
+  const shapes = Array.isArray(frame.recommendedFaceShapes) && frame.recommendedFaceShapes.length > 0
+    ? frame.recommendedFaceShapes.map((s) => String(s).toUpperCase())
+    : (frame.recommendedFaces || []).map((s) => FACE_UI_TO_ENUM[s] || String(s).toUpperCase());
+
+  if (shapes[0] === faceShapeEnum) return 2;
+  if (shapes.includes(faceShapeEnum)) return 1;
+  if (faceShapeEnum === "OBLONG" && shapes.includes("OVAL")) return 1;
+  return 0;
+}
+
 export default function SpatialTryOnStudio({
-  frames = [],
+  frames: propFrames = [],
   initialFrameId,
   initialColorIdx = 0,
   onAddToCart,
@@ -35,12 +57,38 @@ export default function SpatialTryOnStudio({
   isModal = false,
   onClose,
 }) {
-  const initialIndex = Math.max(
-    0,
-    frames.findIndex((f) => f.id === initialFrameId)
+  const [fetchedFrames, setFetchedFrames] = useState([]);
+  const [brokenThumbs, setBrokenThumbs] = useState({});
+
+  // Always sync with live MySQL frames (GET /api/frames?isActive=true), using propFrames immediately while loading
+  useEffect(() => {
+    let cancelled = false;
+    async function syncActiveFrames() {
+      try {
+        const res = await fetch("/api/frames?isActive=true");
+        const json = await res.json();
+        if (!cancelled && json?.success && Array.isArray(json.data) && json.data.length > 0) {
+          setFetchedFrames(json.data);
+        }
+      } catch {
+        // Keep propFrames if network/API is unavailable
+      }
+    }
+    syncActiveFrames();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const rawFrames = useMemo(
+    () => (fetchedFrames.length > 0 ? fetchedFrames : propFrames),
+    [fetchedFrames, propFrames]
   );
 
-  const [activeFrameIdx, setActiveFrameIdx] = useState(initialIndex);
+  const [faceShapeMode, setFaceShapeMode] = useState("AUTO"); // "AUTO" | "OVAL" | "ROUND" | "SQUARE" | "HEART" | "OBLONG"
+  const [selectedFrameId, setSelectedFrameId] = useState(
+    () => initialFrameId || propFrames[0]?.id || ""
+  );
   const [selectedColorIdx, setSelectedColorIdx] = useState(initialColorIdx);
   const [selectedLensId, setSelectedLensId] = useState("normal");
 
@@ -99,13 +147,6 @@ export default function SpatialTryOnStudio({
   const itemRefs = useRef([]);
   const isProgrammaticScroll = useRef(false);
 
-  const activeFrame = frames[activeFrameIdx] || frames[0];
-  const safeColorIdx =
-    selectedColorIdx < (activeFrame?.colors?.length || 1)
-      ? selectedColorIdx
-      : 0;
-  const activeColor =
-    activeFrame?.colors?.[safeColorIdx] || activeFrame?.colors?.[0];
   const activeLens =
     LENS_OPTIONS.find((l) => l.id === selectedLensId) || LENS_OPTIONS[0];
   const activeModel = STUDIO_MODELS[modelIdx] || STUDIO_MODELS[0];
@@ -133,6 +174,55 @@ export default function SpatialTryOnStudio({
   const displayAnalysis =
     trackingMode !== "studio" && liveAnalysis ? liveAnalysis : activeModel;
 
+  // Active face shape enum: locked to manual selection if user picked one, otherwise follows AI detection
+  const activeFaceShapeEnum = useMemo(() => {
+    if (faceShapeMode !== "AUTO") return faceShapeMode;
+    const rawUiShape = displayAnalysis?.faceShape || "Oval";
+    return FACE_UI_TO_ENUM[rawUiShape] || "OVAL";
+  }, [faceShapeMode, displayAnalysis?.faceShape]);
+
+  const activeFaceOption = useMemo(
+    () =>
+      FACE_SHAPE_OPTIONS.find((o) => o.value === faceShapeMode) ||
+      FACE_SHAPE_OPTIONS[0],
+    [faceShapeMode]
+  );
+
+  // Sort ALL frames so recommended frames for activeFaceShapeEnum appear first on the left, keeping all frames tryable
+  const frames = useMemo(() => {
+    return rawFrames
+      .map((frame, originalIdx) => ({
+        frame,
+        originalIdx,
+        rank: getFrameRecommendationRank(frame, activeFaceShapeEnum),
+      }))
+      .sort((a, b) => b.rank - a.rank || a.originalIdx - b.originalIdx)
+      .map((entry) => entry.frame);
+  }, [rawFrames, activeFaceShapeEnum]);
+
+  const resolvedFrameIdx = frames.findIndex((f) => f.id === selectedFrameId);
+  const activeFrameIdx = resolvedFrameIdx >= 0 ? resolvedFrameIdx : 0;
+  const activeFrame = frames[activeFrameIdx] || frames[0];
+  const activeFrameRecommended =
+    getFrameRecommendationRank(activeFrame, activeFaceShapeEnum) > 0;
+
+  const setActiveFrameIdx = useCallback(
+    (idx) => {
+      const target = frames[idx];
+      if (target?.id) {
+        setSelectedFrameId(target.id);
+      }
+    },
+    [frames]
+  );
+
+  const safeColorIdx =
+    selectedColorIdx < (activeFrame?.colors?.length || 1)
+      ? selectedColorIdx
+      : 0;
+  const activeColor =
+    activeFrame?.colors?.[safeColorIdx] || activeFrame?.colors?.[0];
+
   const totalPrice = (activeFrame?.price || 0) + (activeLens?.priceAdd || 0);
 
   // Scroll dial item to center (DOM synchronization)
@@ -149,10 +239,39 @@ export default function SpatialTryOnStudio({
     }, 380);
   }, []);
 
+  const initialIndex = Math.max(
+    0,
+    frames.findIndex((f) => f.id === (initialFrameId || frames[0]?.id))
+  );
+
   // Center the initial frame in the horizontal dial on mount
   useEffect(() => {
     scrollToDialIndex(initialIndex);
   }, [initialIndex, scrollToDialIndex]);
+
+  const handleSelectFaceShapeMode = useCallback(
+    (nextMode) => {
+      setFaceShapeMode(nextMode);
+      const nextEnum =
+        nextMode === "AUTO"
+          ? FACE_UI_TO_ENUM[displayAnalysis?.faceShape || "Oval"] || "OVAL"
+          : nextMode;
+
+      const sortedNext = rawFrames
+        .map((frame, originalIdx) => ({
+          frame,
+          originalIdx,
+          rank: getFrameRecommendationRank(frame, nextEnum),
+        }))
+        .sort((a, b) => b.rank - a.rank || a.originalIdx - b.originalIdx);
+
+      if (sortedNext[0]?.frame?.id) {
+        setSelectedFrameId(sortedNext[0].frame.id);
+      }
+      scrollToDialIndex(0);
+    },
+    [displayAnalysis.faceShape, rawFrames, scrollToDialIndex]
+  );
 
   // Escape key closes open popovers first, then modal
   useEffect(() => {
@@ -829,7 +948,9 @@ export default function SpatialTryOnStudio({
                 <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-gradient-to-r from-[#0071E3] to-[#0D9488]" />
               </span>
               <span className="text-[12px] sm:text-[13px] font-semibold tracking-tight whitespace-nowrap">
-                {trackingMode !== "studio" && aiStatus === "loading"
+                {faceShapeMode !== "AUTO"
+                  ? `Wajah: ${activeFaceOption.shortLabel}`
+                  : trackingMode !== "studio" && aiStatus === "loading"
                   ? "Memuat AI FaceMesh..."
                   : trackingMode !== "studio" && !hasFace
                   ? "Mencari Landmark Wajah..."
@@ -845,7 +966,7 @@ export default function SpatialTryOnStudio({
               />
             </motion.button>
 
-            {/* Expandable Face Ratio Analysis Card */}
+            {/* Expandable Face Shape Dropdown & Biometric Analysis Card */}
             <AnimatePresence>
               {showAnalysisCard && (
                 <motion.div
@@ -853,15 +974,51 @@ export default function SpatialTryOnStudio({
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -10, scale: 0.95 }}
                   transition={SPRING_TRANSITION}
-                  className="mt-2.5 w-[290px] sm:w-[336px] rounded-[24px] bg-white/82 p-4 text-[#1D1D1F] backdrop-blur-2xl backdrop-saturate-150 border border-white/55 ring-1 ring-inset ring-white/65 shadow-[0_16px_44px_rgba(0,0,0,0.18)]"
+                  className="mt-2.5 w-[300px] sm:w-[348px] rounded-[24px] bg-white/86 p-4 text-[#1D1D1F] backdrop-blur-2xl backdrop-saturate-150 border border-white/55 ring-1 ring-inset ring-white/65 shadow-[0_16px_44px_rgba(0,0,0,0.18)]"
                 >
-                  <div className="flex items-center justify-between pb-2.5 border-b border-black/[0.06]">
+                  {/* Interactive Face Shape Mode Selector */}
+                  <div className="pb-3 border-b border-black/[0.06]">
+                    <div className="flex items-center justify-between">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-[#0071E3]">
+                        Pilih Bentuk Wajah & Rekomendasi
+                      </p>
+                      <span className="text-[10px] font-medium text-[#6E6E73]">
+                        {faceShapeMode === "AUTO" ? "Mode AI" : "Terkunci Manual"}
+                      </span>
+                    </div>
+                    <div className="mt-2 grid grid-cols-3 gap-1.5">
+                      {FACE_SHAPE_OPTIONS.map((opt) => {
+                        const isSelected = faceShapeMode === opt.value;
+                        return (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            onClick={() => handleSelectFaceShapeMode(opt.value)}
+                            className={cn(
+                              "flex items-center justify-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition-all",
+                              isSelected
+                                ? "bg-gradient-to-r from-[#0071E3] to-[#0D9488] text-white shadow-sm"
+                                : "bg-[#F5F5F7] text-[#1D1D1F] hover:bg-black/[0.07]"
+                            )}
+                          >
+                            {isSelected && <Check className="h-3 w-3 shrink-0" />}
+                            <span className="truncate">{opt.shortLabel}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="mt-3 flex items-center justify-between pb-2.5 border-b border-black/[0.06]">
                     <div>
                       <p className="text-[10px] font-semibold uppercase tracking-wider text-[#0071E3]">
                         Biometric Face Analysis
                       </p>
                       <p className="text-[14px] font-semibold text-[#1D1D1F]">
-                        Anatomi Wajah {displayAnalysis.faceShape}
+                        Anatomi Wajah{" "}
+                        {faceShapeMode !== "AUTO"
+                          ? activeFaceOption.shortLabel
+                          : displayAnalysis.faceShape}
                       </p>
                     </div>
                     <span className="rounded-full bg-gradient-to-r from-[#0071E3] to-[#0D9488] px-2.5 py-0.5 text-[11px] font-semibold text-white tabular-nums">
@@ -1447,12 +1604,22 @@ export default function SpatialTryOnStudio({
                 setInspectorTab("lensa");
                 setShowInspector((prev) => !prev);
               }}
-              className="mb-2.5 inline-flex items-center gap-2 rounded-full bg-neutral-900/68 px-3.5 py-1 text-[12px] font-medium text-white backdrop-blur-xl border border-white/15 shadow-sm hover:bg-neutral-900/80"
+              className="mb-2.5 inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 rounded-full bg-neutral-900/72 px-3.5 py-1 text-[12px] font-medium text-white backdrop-blur-xl border border-white/15 shadow-sm hover:bg-neutral-900/85"
             >
+              {activeFrameRecommended && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#0071E3]/90 px-2 py-0.5 text-[10px] font-semibold text-white">
+                  <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                  Cocok
+                </span>
+              )}
               <span className="font-semibold">{activeFrame.name}</span>
               <span className="text-white/40">•</span>
               <span className="text-white/85 tabular-nums">
                 {formatRupiah(totalPrice)}
+              </span>
+              <span className="rounded-full bg-white/12 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-white/80">
+                {activeFrame.frameStyle || activeFrame.shapeStyle}
+                {activeFrame.materialEnum ? ` • ${activeFrame.materialEnum}` : ""}
               </span>
               <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#38BDF8]">
                 {activeLens.id === "normal" ? "UV400" : activeLens.id}
@@ -1460,7 +1627,7 @@ export default function SpatialTryOnStudio({
             </button>
           )}
 
-          {/* Horizontal Snap-Carousel Frame Dial (iPhone Camera Filter Selector Style) */}
+          {/* Horizontal Snap-Carousel Frame Dial (100% synced with catalog / MySQL frames & sorted by active face shape) */}
           <div
             ref={dialRef}
             onScroll={handleDialScroll}
@@ -1470,12 +1637,18 @@ export default function SpatialTryOnStudio({
           >
             {frames.map((frame, idx) => {
               const isSelected = idx === activeFrameIdx;
+              const isRecommended =
+                getFrameRecommendationRank(frame, activeFaceShapeEnum) > 0;
               const previewColor =
-                isSelected && activeColor ? activeColor : frame.colors[0];
+                isSelected && activeColor ? activeColor : frame.colors?.[0];
+              const hasValidThumb =
+                Boolean(frame.thumbnailUrl) &&
+                frame.thumbnailUrl !== "/images/default-frame.png" &&
+                !brokenThumbs[frame.id];
 
               return (
                 <motion.button
-                  key={frame.id}
+                  key={frame.id || frame.sku || idx}
                   ref={(el) => {
                     itemRefs.current[idx] = el;
                   }}
@@ -1497,15 +1670,38 @@ export default function SpatialTryOnStudio({
                       ? "bg-white text-[#1D1D1F] ring-2 ring-white ring-offset-2 ring-offset-black/50 shadow-[0_8px_24px_rgba(0,0,0,0.28)]"
                       : "bg-white/25 text-white border border-white/30 hover:bg-white/40"
                   )}
-                  title={frame.name}
+                  title={
+                    isRecommended
+                      ? `${frame.name} (Cocok untuk wajah ${activeFaceOption.shortLabel})`
+                      : frame.name
+                  }
                 >
-                  <div className="w-10 px-0.5">
-                    <EyewearRenderer
-                      shapeStyle={frame.shapeStyle}
-                      color={previewColor}
-                      showShadow={false}
-                      className="w-full h-auto"
+                  {isRecommended && (
+                    <span
+                      aria-label="Direkomendasikan"
+                      className="absolute -top-0.5 -right-0.5 z-10 h-3 w-3 rounded-full bg-[#0071E3] ring-2 ring-white shadow-sm"
                     />
+                  )}
+                  <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full">
+                    {hasValidThumb ? (
+                      <img
+                        src={frame.thumbnailUrl}
+                        alt={frame.name}
+                        onError={() =>
+                          setBrokenThumbs((prev) => ({ ...prev, [frame.id]: true }))
+                        }
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-10 px-0.5">
+                        <EyewearRenderer
+                          shapeStyle={frame.shapeStyle}
+                          color={previewColor}
+                          showShadow={false}
+                          className="w-full h-auto"
+                        />
+                      </div>
+                    )}
                   </div>
                 </motion.button>
               );

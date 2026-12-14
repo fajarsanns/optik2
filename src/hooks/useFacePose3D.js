@@ -16,6 +16,27 @@ let landmarkerPromise = null;
 let activeRunningMode = "VIDEO";
 
 /**
+ * Filters out MediaPipe WASM's harmless C++ stdout/stderr INFO message
+ * ("INFO: Created TensorFlow Lite XNNPACK delegate for CPU.") so Next.js dev overlay
+ * does not flag it as a runtime error, while keeping all real errors intact.
+ */
+function runWithoutTFLiteInfoNoise(fn) {
+  const origError = console.error;
+  console.error = (...args) => {
+    const first = typeof args[0] === "string" ? args[0] : "";
+    if (first.startsWith("INFO: Created TensorFlow Lite")) {
+      return;
+    }
+    origError.apply(console, args);
+  };
+  try {
+    return fn();
+  } finally {
+    console.error = origError;
+  }
+}
+
+/**
  * Initializes and caches MediaPipe Tasks Vision FaceLandmarker (GPU delegate + 4x4 transformation matrixes).
  */
 export async function warmupFaceMeshDetector(targetMode = "VIDEO") {
@@ -51,7 +72,7 @@ export async function warmupFaceMeshDetector(targetMode = "VIDEO") {
         runningMode: targetMode,
         numFaces: 1,
         outputFaceBlendshapes: false,
-        outputFacialTransformationMatrixes: true,
+        outputFacialTransformationMatrixes: false,
       });
 
     let landmarker;
@@ -247,7 +268,9 @@ export function useFacePose3D({
             );
             lastTimestampMsRef.current = nowMs;
 
-            const result = landmarkerRef.current.detectForVideo(video, nowMs);
+            const result = runWithoutTFLiteInfoNoise(() =>
+              landmarkerRef.current.detectForVideo(video, nowMs)
+            );
             const landmarks = result?.faceLandmarks?.[0];
 
             if (!cancelled && landmarks && landmarks.length >= 468) {
@@ -278,9 +301,10 @@ export function useFacePose3D({
               processVotes(landmarks);
             } else if (!cancelled) {
               lostTrackingFramesRef.current += 1;
-              if (lostTrackingFramesRef.current > 3) {
+              // Hold last pose during brief 1-3+ transition frames on fast head turns
+              // so the glasses never jump to (0, 0, 0)
+              if (lostTrackingFramesRef.current > 10) {
                 needsSnapRef.current = true;
-                poseRef.current = null;
                 if (hasFaceRef.current) {
                   hasFaceRef.current = false;
                   setHasFace(false);
@@ -296,7 +320,9 @@ export function useFacePose3D({
             img.naturalWidth > 0 &&
             img.naturalHeight > 0
           ) {
-            const result = landmarkerRef.current.detect(img);
+            const result = runWithoutTFLiteInfoNoise(() =>
+              landmarkerRef.current.detect(img)
+            );
             const landmarks = result?.faceLandmarks?.[0];
 
             if (!cancelled && landmarks && landmarks.length >= 468) {

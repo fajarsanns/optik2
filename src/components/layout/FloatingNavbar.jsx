@@ -1,8 +1,9 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
-import { Glasses, ScanFace, ShoppingBag, Sparkles } from "lucide-react";
+import { Glasses, Plus, ScanFace, ShoppingBag } from "lucide-react";
 import { cn, SPRING_TRANSITION } from "@/lib/utils";
 
 const NAV_ITEMS = [
@@ -76,8 +77,16 @@ export default function FloatingNavbar({
           })}
         </div>
 
-        {/* Right Actions: Bag Pill + Primary "3D Try-On" Capsule */}
+        {/* Right Actions: Admin Link + Bag Pill + Primary "3D Try-On" Capsule */}
         <div className="flex items-center gap-2">
+          <Link
+            href="/admin/frames"
+            className="hidden sm:flex h-9 items-center gap-1.5 rounded-full bg-[#1D1D1F]/[0.05] px-3 text-[12px] font-medium text-[#1D1D1F] transition-colors hover:bg-[#1D1D1F]/[0.1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]"
+          >
+            <Plus className="h-3.5 w-3.5 stroke-[2]" />
+            <span>Tambah Frame</span>
+          </Link>
+
           <button
             type="button"
             onClick={onOpenCart}

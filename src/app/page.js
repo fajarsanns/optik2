@@ -96,10 +96,25 @@ export default function HomePage() {
         if (!cancelled && Array.isArray(json.data) && json.data.length > 0) {
           setCatalogFrames(json.data);
           setCatalogSource(json.source || "mysql");
-          setSelectedTryOnFrameId((prevId) => {
-            const exists = json.data.some((f) => f.id === prevId);
-            return exists ? prevId : json.data[0].id;
-          });
+
+          const tryOnParam =
+            typeof window !== "undefined"
+              ? new URLSearchParams(window.location.search).get("tryOn")
+              : null;
+
+          if (tryOnParam) {
+            const matched = json.data.find(
+              (f) => f.slug === tryOnParam || f.id === tryOnParam || f.sku === tryOnParam
+            );
+            setSelectedTryOnFrameId(matched ? matched.id : json.data[0].id);
+            setSelectedTryOnColorIdx(0);
+            setTryOnModalOpen(true);
+          } else {
+            setSelectedTryOnFrameId((prevId) => {
+              const exists = json.data.some((f) => f.id === prevId);
+              return exists ? prevId : json.data[0].id;
+            });
+          }
         }
       } catch {
         if (!cancelled) {
