@@ -1,11 +1,10 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
 import {
   ArrowUpRight,
   Compass,
-  Database,
   Ruler,
   ScanFace,
   ShieldCheck,
@@ -16,6 +15,8 @@ import EditorialHero from "@/components/home/EditorialHero";
 import SegmentedFilter from "@/components/catalog/SegmentedFilter";
 import FrameCard from "@/components/catalog/FrameCard";
 import SpatialTryOnStudio from "@/components/try-on/SpatialTryOnStudio";
+import CursorAura from "@/components/ui/CursorAura";
+import KejoraIntro from "@/components/home/KejoraIntro";
 import { MOCK_FRAMES } from "@/lib/mock-frames";
 import { warmupFaceMeshDetector } from "@/hooks/useFacePose3D";
 import { SPRING_TRANSITION } from "@/lib/utils";
@@ -48,12 +49,25 @@ const FACE_GUIDE_CARDS = [
 ];
 
 export default function HomePage() {
+  const reduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const smoothScrollProgress = useSpring(scrollYProgress, {
+    stiffness: 110,
+    damping: 28,
+    restDelta: 0.001,
+  });
+  const scrollProgress = reduceMotion ? scrollYProgress : smoothScrollProgress;
+  const reveal = (delay = 0) => ({
+    initial: { opacity: 0, y: reduceMotion ? 0 : 22 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, amount: 0.18 },
+    transition: { duration: reduceMotion ? 0 : 0.65, delay, ease: [0.22, 1, 0.36, 1] },
+  });
   const [activeNavTab, setActiveNavTab] = useState("katalog");
   const [selectedCategory, setSelectedCategory] = useState("Semua");
 
   // Database-backed catalog frames (with automatic MOCK_FRAMES fallback)
   const [catalogFrames, setCatalogFrames] = useState(MOCK_FRAMES);
-  const [catalogSource, setCatalogSource] = useState("loading");
 
   // Active Try-On selection & Modal state
   const [tryOnModalOpen, setTryOnModalOpen] = useState(false);
@@ -76,7 +90,6 @@ export default function HomePage() {
         const json = await res.json();
         if (!cancelled && Array.isArray(json.data) && json.data.length > 0) {
           setCatalogFrames(json.data);
-          setCatalogSource(json.source || "mysql");
 
           const tryOnParam =
             typeof window !== "undefined"
@@ -99,7 +112,6 @@ export default function HomePage() {
         }
       } catch {
         if (!cancelled) {
-          setCatalogSource("mock-fallback");
         }
       }
     }
@@ -185,6 +197,13 @@ export default function HomePage() {
 
   return (
     <div className="studio-canvas min-h-screen flex flex-col">
+      <motion.div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 top-0 z-[120] h-[3px] origin-left bg-gradient-to-r from-[#102A43] via-[#4D6F8D] to-[#a45135]"
+        style={{ scaleX: scrollProgress }}
+      />
+      <KejoraIntro frames={catalogFrames.slice(0, 4)} />
+      <CursorAura />
       {/* A. Floating Pill Navigation (Dynamic Island / iOS Floating Bar) */}
       <FloatingNavbar
         activeTab={activeNavTab}
@@ -207,50 +226,38 @@ export default function HomePage() {
           id="katalog"
           className="scroll-mt-24 mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-16"
         >
-          <div className="mb-8 flex flex-col gap-3">
+          <motion.div {...reveal()} className="mb-8 flex flex-col gap-3">
             <div className="flex items-center gap-2.5">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-[#244F78]">
                 Koleksi Optik 2026
               </span>
-              {catalogSource !== "loading" && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[10px] font-semibold text-[#526579] ring-1 ring-black/[0.06]">
-                  <Database className="h-2.5 w-2.5 text-[#4D6F8D]" />
-                  {catalogSource === "mysql" ? "MySQL Prisma" : "Mode Fallback"}
-                </span>
-              )}
             </div>
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <h2 className="text-[28px] sm:text-[36px] font-semibold tracking-[-0.025em] text-[#102A43] leading-tight">
-                Dikalibrasi untuk Anatomi Wajah Anda.
+                Frame yang pas. Gaya yang terasa milikmu.
               </h2>
-              <p className="max-w-md text-[14px] text-[#526579]">
-                Pilih bentuk wajah untuk menyaring siluet titanium & bio-acetate,
-                atau ketuk kartu untuk mencoba langsung di kamera 3D.
-              </p>
             </div>
-          </div>
+          </motion.div>
 
-          <SegmentedFilter
-            selectedCategory={selectedCategory}
-            onSelectCategory={setSelectedCategory}
-            totalCount={filteredFrames.length}
-          />
+          <motion.div {...reveal(0.08)}>
+            <SegmentedFilter
+              selectedCategory={selectedCategory}
+              onSelectCategory={setSelectedCategory}
+              totalCount={filteredFrames.length}
+            />
+          </motion.div>
 
-          <motion.div
-            layout
-            transition={SPRING_TRANSITION}
-            className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4"
-          >
-            <AnimatePresence mode="popLayout">
-              {filteredFrames.map((frame) => (
+          <motion.div {...reveal(0.12)}>
+            <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {React.Children.toArray(filteredFrames.map((frame, index) => (
                 <FrameCard
-                  key={frame.id}
+                  key={`${frame.id ?? frame.sku ?? frame.slug ?? frame.name ?? "frame"}-${index}`}
                   frame={frame}
                   onTryOn={(f, colorIdx) => handleOpenTryOnWithFrame(f, colorIdx)}
                   onDelete={handleDeleteFrame}
                 />
-              ))}
-            </AnimatePresence>
+              )))}
+            </div>
           </motion.div>
         </section>
 
@@ -261,20 +268,20 @@ export default function HomePage() {
           className="scroll-mt-24 mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:py-20"
         >
           <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div>
+            <motion.div {...reveal()}>
               <span className="text-[11px] font-semibold uppercase tracking-wider text-[#4D6F8D]">
-                Spatial Camera Experience
+                Cermin virtual Kejora
               </span>
               <h2 className="mt-1.5 text-[28px] sm:text-[36px] font-semibold tracking-[-0.025em] text-[#102A43]">
-                Studio 3D Virtual Try-On.
+                Lihat dirimu dengan pilihan baru.
               </h2>
               <p className="mt-1.5 max-w-xl text-[14px] text-[#526579]">
-                Geser dial kacamata di bagian bawah layaknya kamera iOS, ketuk kapsul status AI
-                di atas untuk membaca rasio biometrik wajah, atau sesuaikan posisi hidung & lensa.
+                Coba berbagai frame secara langsung dari kamera. Pilih warna dan bentuk yang paling cocok dengan gayamu—semua dari rumah.
               </p>
-            </div>
+            </motion.div>
 
-            <button
+            <motion.button
+              {...reveal(0.1)}
               type="button"
               onClick={() => setTryOnModalOpen(true)}
               className="self-start sm:self-auto inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-[13px] font-medium text-[#102A43] shadow-sm ring-1 ring-black/[0.08] hover:bg-white/80"
@@ -282,19 +289,21 @@ export default function HomePage() {
               <ScanFace className="h-4 w-4 text-[#244F78]" />
               <span>Mode Layar Penuh</span>
               <ArrowUpRight className="h-3.5 w-3.5 text-[#526579]" />
-            </button>
+            </motion.button>
           </div>
 
           {/* Render inline camera studio when fullscreen modal is closed so camera stream never duplicates */}
           {!tryOnModalOpen && (
-            <SpatialTryOnStudio
-              key={`inline-${selectedTryOnFrameId}-${selectedTryOnColorIdx}`}
-              frames={catalogFrames}
-              initialFrameId={selectedTryOnFrameId}
-              initialColorIdx={selectedTryOnColorIdx}
-              onFrameCalibrationSaved={handleFrameCalibrationSaved}
-              isModal={false}
-            />
+            <motion.div {...reveal(0.12)}>
+              <SpatialTryOnStudio
+                key={`inline-${selectedTryOnFrameId}-${selectedTryOnColorIdx}`}
+                frames={catalogFrames}
+                initialFrameId={selectedTryOnFrameId}
+                initialColorIdx={selectedTryOnColorIdx}
+                onFrameCalibrationSaved={handleFrameCalibrationSaved}
+                isModal={false}
+              />
+            </motion.div>
           )}
         </section>
 
@@ -304,14 +313,14 @@ export default function HomePage() {
           id="panduan"
           className="scroll-mt-24 mx-auto max-w-6xl px-4 pt-8 pb-24 sm:px-6"
         >
-          <div className="rounded-[32px] bg-white p-6 sm:p-10 shadow-[0_8px_36px_rgba(0,0,0,0.04)] ring-1 ring-black/[0.05]">
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-black/[0.06]">
+          <motion.div {...reveal()} className="rounded-[32px] bg-white p-6 sm:p-10 shadow-[0_8px_36px_rgba(0,0,0,0.04)] ring-1 ring-black/[0.05]">
+            <motion.div {...reveal()} className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-black/[0.06]">
               <div>
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-[#75889C]">
                   Panduan Proporsi Optik
                 </span>
                 <h2 className="mt-1.5 text-[26px] sm:text-[32px] font-semibold tracking-[-0.025em] text-[#102A43]">
-                  Memahami Harmoni Bentuk Wajah & Dimensi Frame.
+                  Gaya berbeda, sama-sama kamu.
                 </h2>
               </div>
 
@@ -321,12 +330,13 @@ export default function HomePage() {
                   48 □ 21 — 145 (Lensa • Bridge • Tangkai mm)
                 </span>
               </div>
-            </div>
+            </motion.div>
 
-            <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {FACE_GUIDE_CARDS.map((item) => (
+            <motion.div {...reveal(0.12)}>
+              <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {React.Children.toArray(FACE_GUIDE_CARDS.map((item, index) => (
                 <div
-                  key={item.shape}
+                  key={`${item.shape}-${index}`}
                   className="flex flex-col justify-between rounded-[24px] bg-[#F4F7FB] p-5 ring-1 ring-inset ring-black/[0.03]"
                 >
                   <div>
@@ -363,11 +373,12 @@ export default function HomePage() {
                     </button>
                   </div>
                 </div>
-              ))}
-            </div>
+              )))}
+              </div>
+            </motion.div>
 
             {/* Trust & Precision Footer Strip */}
-            <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-black/[0.06] text-[13px] text-[#526579]">
+            <motion.div {...reveal(0.16)} className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-black/[0.06] text-[13px] text-[#526579]">
               <div className="flex items-center gap-2.5">
                 <Compass className="h-4 w-4 text-[#102A43] shrink-0" />
                 <span>Kalibrasi Pupillary Distance (PD) sub-milimeter otomatis</span>
@@ -380,19 +391,19 @@ export default function HomePage() {
                 <ScanFace className="h-4 w-4 text-[#102A43] shrink-0" />
                 <span>Pemrosesan kamera berlangsung lokal di browser tanpa unggah data wajah</span>
               </div>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
         </section>
       </main>
 
       {/* Minimalist Apple-Style Footer */}
       <footer className="border-t border-black/[0.06] bg-white/60 py-8 px-4 sm:px-6">
-        <div className="mx-auto flex max-w-6xl flex-col sm:flex-row items-center justify-between gap-4 text-[12px] text-[#75889C]">
+        <motion.div {...reveal()} className="mx-auto flex max-w-6xl flex-col sm:flex-row items-center justify-between gap-4 text-[12px] text-[#75889C]">
           <p className="font-medium text-[#102A43]">
             KEJORA OPTIK — Spatial Eyewear & 3D Virtual Fitting Studio
           </p>
           <p>Dirancang dengan presisi tipografi & Apple Spatial UI</p>
-        </div>
+        </motion.div>
       </footer>
 
       {/* IMMERSIVE FULLSCREEN MODAL: 3D Virtual Try-On Studio */}

@@ -14,6 +14,12 @@ export default function FrameCard({ frame, onTryOn, onDelete }) {
 
   const activeColor = frame.colors[selectedColorIdx] || frame.colors[0];
 
+  const handleStagePointerMove = (event) => {
+    const bounds = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty("--spot-x", `${event.clientX - bounds.left}px`);
+    event.currentTarget.style.setProperty("--spot-y", `${event.clientY - bounds.top}px`);
+  };
+
   const handleDeleteClick = (e) => {
     e.stopPropagation();
     onDelete?.(frame);
@@ -24,7 +30,6 @@ export default function FrameCard({ frame, onTryOn, onDelete }) {
       layout
       initial={{ opacity: 0, scale: 0.97 }}
       animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.96 }}
       whileHover={{ y: -4 }}
       transition={SPRING_TRANSITION}
       onHoverStart={() => {
@@ -37,6 +42,7 @@ export default function FrameCard({ frame, onTryOn, onDelete }) {
       {/* Studio Soft Lighting Product Stage */}
       <div
         onClick={() => onTryOn?.(frame, selectedColorIdx)}
+        onPointerMove={handleStagePointerMove}
         role="button"
         tabIndex={0}
         onFocus={() => preloadGlassesModel(frame.model3dUrl || frame.modelUrl)}
@@ -47,7 +53,7 @@ export default function FrameCard({ frame, onTryOn, onDelete }) {
           }
         }}
         aria-label={`Coba ${frame.name} warna ${activeColor.name} di 3D Virtual Try-On`}
-        className="relative aspect-[4/3.1] w-full cursor-pointer overflow-hidden rounded-[18px] bg-[#F4F7FB] ring-1 ring-inset ring-black/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#244F78]"
+        className="frame-card-stage relative aspect-[4/3.1] w-full cursor-pointer overflow-hidden rounded-[18px] bg-[#F4F7FB] ring-1 ring-inset ring-black/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#244F78]"
         style={{
           backgroundImage:
             "radial-gradient(circle at 50% 48%, #FFFFFF 0%, #F4F7FB 68%, #ECECEF 100%)",
@@ -151,7 +157,7 @@ export default function FrameCard({ frame, onTryOn, onDelete }) {
               const active = idx === selectedColorIdx;
               return (
                 <button
-                  key={color.id}
+                  key={`${color.id ?? color.hex ?? color.name ?? "color"}-${idx}`}
                   type="button"
                   role="radio"
                   aria-checked={active}

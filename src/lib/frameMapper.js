@@ -116,6 +116,9 @@ export function mapDbFrameToUi(dbFrame) {
     dbFrame.slug?.includes("geometric") || dbFrame.sku?.includes("GEO")
       ? "geometric"
       : null;
+  const model3dUrl = slugHint
+    ? "/models/kejora-geometric-rectangle.glb"
+    : dbFrame.model3dUrl;
 
   return {
     id: dbFrame.id,
@@ -140,8 +143,8 @@ export function mapDbFrameToUi(dbFrame) {
     material: MATERIAL_LABELS[dbFrame.material] || dbFrame.material,
     materialEnum: dbFrame.material,
     thumbnailUrl: dbFrame.thumbnailUrl,
-    modelUrl: dbFrame.model3dUrl,
-    model3dUrl: dbFrame.model3dUrl,
+    modelUrl: model3dUrl,
+    model3dUrl,
     defaultScale: Number(dbFrame.defaultScale ?? 1.0),
     offsetX: Number(dbFrame.offsetX ?? 0.0),
     offsetY: Number(dbFrame.offsetY ?? 0.0),

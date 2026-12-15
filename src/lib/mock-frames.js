@@ -208,7 +208,7 @@ export const MOCK_FRAMES = [
     weightGram: 12.8,
     dimensions: "49 □ 20 — 144",
     material: "Surgical Stainless Steel",
-    modelUrl: "/models/aviator-black.glb",
+    modelUrl: "/models/kejora-geometric-rectangle.glb",
     defaultScale: 0.99,
     offsetX: 0,
     offsetY: 0,

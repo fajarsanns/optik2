@@ -123,7 +123,7 @@ function fitTempleTipsToPanto(root, box, size, center, tipScale) {
  * ensures front lenses face +Z and temples extend -Z, and locks the pivot (0, 0, 0)
  * strictly at the front center of the nasal bridge (-center.x, -center.y, -box.max.z).
  */
-function GLTFGlassesMesh({ modelUrl }) {
+function GLTFGlassesMesh({ modelUrl, frameColorOverride }) {
   const { scene } = useGLTF(modelUrl);
 
   const normalizedScene = useMemo(() => {
@@ -180,10 +180,10 @@ function GLTFGlassesMesh({ modelUrl }) {
           const nameLower = `${obj.name || ""} ${obj.material.name || ""}`.toLowerCase();
           const isLens =
             nameLower.includes("lens") ||
-            nameLower.includes("glass") ||
             nameLower.includes("kaca") ||
             nameLower.includes("visor") ||
-            (obj.material.transparent && obj.material.opacity < 0.92);
+            (!frameColorOverride && nameLower.includes("glass")) ||
+            (!frameColorOverride && obj.material.transparent && obj.material.opacity < 0.92);
 
           if (isLens) {
             obj.material = new THREE.MeshPhysicalMaterial({
@@ -203,6 +203,15 @@ function GLTFGlassesMesh({ modelUrl }) {
             });
           } else {
             obj.material = obj.material.clone();
+            if (frameColorOverride && obj.material.color) {
+              obj.material.color.set(frameColorOverride);
+              obj.material.metalness = 0.22;
+              obj.material.roughness = 0.28;
+              obj.material.emissive?.set?.("#000000");
+              obj.material.emissiveIntensity = 0;
+              obj.material.transparent = false;
+              obj.material.opacity = 1;
+            }
             obj.material.depthWrite = true;
             obj.material.depthTest = true;
           }
@@ -211,7 +220,7 @@ function GLTFGlassesMesh({ modelUrl }) {
     });
 
     return clonedScene;
-  }, [scene, modelUrl]);
+  }, [scene, modelUrl, frameColorOverride]);
 
   return <primitive object={normalizedScene} />;
 }
@@ -400,8 +409,8 @@ export function FaceContactShadows() {
  * Invisible Anatomical Head & Ear Occluder
  * (colorWrite: false, depthWrite: true, depthTest: true, side: THREE.FrontSide, renderOrder: -10)
  * Placed inside the same rotating group as the glasses (glasses meshes use renderOrder = 10).
- * Spans z = -0.15 to -1.15 with radiusX = 0.46 and radiusY = 0.75 so the far temple arm
- * is always clipped by the depth buffer and never pokes through the eyes or lenses.
+ * Spans z = -0.15 to -1.15 with radiusX = 0.46 so the far temple arm is clipped cleanly
+ * by the depth buffer behind the head at side angles.
  */
 export function HeadOccluder({ radiusX = 0.46 }) {
   const backRadius = Math.max(0.32, radiusX - 0.03);
@@ -442,6 +451,7 @@ export function HeadOccluder({ radiusX = 0.46 }) {
 export default function GlassesModel3D({
   frame,
   color,
+  frameColorOverride,
   lensTint,
   templeMultiplier = 1.0,
   pitchOffset = -0.06,
@@ -482,7 +492,7 @@ export default function GlassesModel3D({
           rotation={[pitchOffset, 0, 0]}
           scale={[1, 1, effectiveTemple]}
         >
-          <GLTFGlassesMesh key={modelSrc} modelUrl={modelSrc} />
+      <GLTFGlassesMesh key={modelSrc} modelUrl={modelSrc} frameColorOverride={frameColorOverride} />
         </group>
       </Suspense>
     </ModelErrorBoundary>

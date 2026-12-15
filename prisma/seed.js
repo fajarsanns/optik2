@@ -156,7 +156,7 @@ const SEED_FRAMES = [
       { id: "bronze", name: "Aged Bronze", hex: "#7A5C43", rimHex: "#8F6D51", bridgeHex: "#B08D6E" },
     ],
     thumbnailUrl: "/thumbnails/forma-geometric.png",
-    model3dUrl: "/models/aviator-black.glb",
+    model3dUrl: "/models/kejora-geometric-rectangle.glb",
     defaultScale: 0.99,
     offsetX: 0.0,
     offsetY: 0.0,

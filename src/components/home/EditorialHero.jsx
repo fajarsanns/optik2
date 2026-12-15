@@ -28,7 +28,7 @@ export default function EditorialHero({
   }, []);
 
   return (
-    <section className="relative mx-auto max-w-6xl px-4 pt-8 pb-16 sm:px-6 lg:pt-12 lg:pb-24">
+    <section className="kejora-hero relative mx-auto max-w-6xl px-4 pt-8 pb-16 sm:px-6 lg:pt-12 lg:pb-24">
       <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
         {/* Left Editorial Typography Column */}
         <div className="lg:col-span-6 space-y-7">
@@ -39,17 +39,12 @@ export default function EditorialHero({
             </span>
           </div>
 
-          <div className="space-y-4">
+          <div className="kejora-hero-copy space-y-4">
             <h1 className="text-[40px] sm:text-[52px] lg:text-[58px] font-semibold leading-[1.06] tracking-[-0.028em] text-[#102A43]">
-              Presisi di Setiap
+              Temukan gaya yang
               <br />
-              Sudut Wajah.
+              <span>terasa seperti Anda.</span>
             </h1>
-            <p className="max-w-xl text-[16px] sm:text-[17px] leading-[1.6] text-[#526579] font-normal">
-              Pemindaian anatomi wajah 3D AR secara real-time memetakan jarak pupil,
-              lebar tulang pipi, dan kurva hidung untuk merekomendasikan bingkai
-              dengan proporsi optik paling akurat.
-            </p>
           </div>
 
           {/* Dual Capsule Action Buttons */}
@@ -62,7 +57,7 @@ export default function EditorialHero({
               className="inline-flex h-12 items-center gap-2.5 rounded-full bg-[#102A43] px-6 text-[14px] font-medium text-white shadow-[0_10px_28px_rgba(29,29,31,0.18)] ring-1 ring-inset ring-white/15 transition-colors hover:bg-[#0B1F33] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#244F78]"
             >
               <ScanFace className="h-4 w-4 stroke-[1.8]" />
-              <span>Mulai Scan Wajah</span>
+              <span>Temukan frame saya</span>
             </motion.button>
 
             <motion.button
@@ -72,7 +67,7 @@ export default function EditorialHero({
               onClick={onScrollCatalog}
               className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[14px] font-medium text-[#102A43] shadow-[0_4px_16px_rgba(0,0,0,0.05)] ring-1 ring-inset ring-black/[0.08] transition-colors hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#244F78]"
             >
-              <span>Lihat Koleksi</span>
+              <span>Jelajahi koleksi</span>
               <ArrowDownRight className="h-4 w-4 stroke-[1.8] text-[#526579]" />
             </motion.button>
           </div>
@@ -81,26 +76,26 @@ export default function EditorialHero({
           <div className="grid grid-cols-3 gap-4 border-t border-black/[0.07] pt-6 max-w-lg">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-wider text-[#75889C]">
-                Presisi Pupil
+                Coba dulu
               </p>
               <p className="mt-1 text-[20px] font-semibold tracking-tight text-[#102A43] tabular-nums">
-                ±0.4 mm
+                Virtual
               </p>
             </div>
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-wider text-[#75889C]">
-                Mesh Landmark
+                Pilihan gaya
               </p>
               <p className="mt-1 text-[20px] font-semibold tracking-tight text-[#102A43] tabular-nums">
-                468 Titik
+                Untukmu
               </p>
             </div>
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-wider text-[#75889C]">
-                Rasio Kecocokan
+                Privasi wajah
               </p>
               <p className="mt-1 text-[20px] font-semibold tracking-tight text-[#102A43] tabular-nums">
-                98.4%
+                Terjaga
               </p>
             </div>
           </div>
@@ -238,7 +233,7 @@ export default function EditorialHero({
                       <div className="hidden sm:flex items-center gap-1.5 mr-1">
                         {featuredFrames.slice(0, 3).map((item, idx) => (
                           <button
-                            key={item.id}
+                            key={`${item.id ?? item.slug ?? item.name ?? "frame"}-${idx}`}
                             type="button"
                             onClick={() => setActiveHeroIdx(idx)}
                             aria-label={`Preview ${item.name}`}
