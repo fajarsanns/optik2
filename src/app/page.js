@@ -14,6 +14,7 @@ import FloatingNavbar from "@/components/layout/FloatingNavbar";
 import EditorialHero from "@/components/home/EditorialHero";
 import SegmentedFilter from "@/components/catalog/SegmentedFilter";
 import FrameCard from "@/components/catalog/FrameCard";
+import FrameDetailModal from "@/components/catalog/FrameDetailModal";
 import SpatialTryOnStudio from "@/components/try-on/SpatialTryOnStudio";
 import CursorAura from "@/components/ui/CursorAura";
 import KejoraIntro from "@/components/home/KejoraIntro";
@@ -71,6 +72,7 @@ export default function HomePage() {
 
   // Active Try-On selection & Modal state
   const [tryOnModalOpen, setTryOnModalOpen] = useState(false);
+  const [selectedDetail, setSelectedDetail] = useState(null);
   const [selectedTryOnFrameId, setSelectedTryOnFrameId] = useState(
     MOCK_FRAMES[0].id
   );
@@ -175,6 +177,8 @@ export default function HomePage() {
     setTryOnModalOpen(true);
   };
 
+  const handleCloseDetails = useCallback(() => setSelectedDetail(null), []);
+
   const handleDeleteFrame = useCallback(async (frame) => {
     if (!frame?.id) return;
     if (!window.confirm("Yakin ingin menghapus frame ini?")) return;
@@ -254,6 +258,7 @@ export default function HomePage() {
                   key={`${frame.id ?? frame.sku ?? frame.slug ?? frame.name ?? "frame"}-${index}`}
                   frame={frame}
                   onTryOn={(f, colorIdx) => handleOpenTryOnWithFrame(f, colorIdx)}
+                  onOpenDetails={(f, colorIdx) => setSelectedDetail({ frame: f, colorIdx })}
                   onDelete={handleDeleteFrame}
                 />
               )))}
@@ -438,6 +443,16 @@ export default function HomePage() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <FrameDetailModal
+        frame={selectedDetail?.frame}
+        colorIndex={selectedDetail?.colorIdx ?? 0}
+        onClose={handleCloseDetails}
+        onTryOn={(frame, colorIdx) => {
+          setSelectedDetail(null);
+          handleOpenTryOnWithFrame(frame, colorIdx);
+        }}
+      />
     </div>
   );
 }

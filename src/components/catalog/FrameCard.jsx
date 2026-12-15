@@ -8,7 +8,7 @@ import EyewearRenderer from "@/components/ui/EyewearRenderer";
 import { preloadGlassesModel } from "@/components/try-on/GlassesModel3D";
 import { cn, formatRupiah, SPRING_TRANSITION } from "@/lib/utils";
 
-export default function FrameCard({ frame, onTryOn, onDelete }) {
+export default function FrameCard({ frame, onTryOn, onOpenDetails, onDelete }) {
   const [selectedColorIdx, setSelectedColorIdx] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
 
@@ -41,7 +41,7 @@ export default function FrameCard({ frame, onTryOn, onDelete }) {
     >
       {/* Studio Soft Lighting Product Stage */}
       <div
-        onClick={() => onTryOn?.(frame, selectedColorIdx)}
+        onClick={() => (onOpenDetails ? onOpenDetails(frame, selectedColorIdx) : onTryOn?.(frame, selectedColorIdx))}
         onPointerMove={handleStagePointerMove}
         role="button"
         tabIndex={0}
@@ -49,10 +49,11 @@ export default function FrameCard({ frame, onTryOn, onDelete }) {
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
-            onTryOn?.(frame, selectedColorIdx);
+            if (onOpenDetails) onOpenDetails(frame, selectedColorIdx);
+            else onTryOn?.(frame, selectedColorIdx);
           }
         }}
-        aria-label={`Coba ${frame.name} warna ${activeColor.name} di 3D Virtual Try-On`}
+        aria-label={`Lihat detail ${frame.name} warna ${activeColor.name}`}
         className="frame-card-stage relative aspect-[4/3.1] w-full cursor-pointer overflow-hidden rounded-[18px] bg-[#F4F7FB] ring-1 ring-inset ring-black/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#244F78]"
         style={{
           backgroundImage:
@@ -112,22 +113,6 @@ export default function FrameCard({ frame, onTryOn, onDelete }) {
           />
         </motion.div>
 
-        {/* Hover Frosted Glass Capsule CTA ("Coba di Wajah") */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-3 z-20 flex justify-center px-3">
-          <motion.span
-            initial={false}
-            animate={{
-              opacity: isHovered ? 1 : 0,
-              y: isHovered ? 0 : 8,
-              scale: isHovered ? 1 : 0.96,
-            }}
-            transition={SPRING_TRANSITION}
-            className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white/82 px-4 py-2 text-[12px] font-semibold text-[#102A43] backdrop-blur-2xl backdrop-saturate-150 border border-white/60 ring-1 ring-inset ring-white/70 shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
-          >
-            <ScanFace className="h-3.5 w-3.5 stroke-[1.9] text-[#244F78]" />
-            <span>Coba di Wajah</span>
-          </motion.span>
-        </div>
       </div>
 
       {/* Product Details Below Stage */}
@@ -176,14 +161,6 @@ export default function FrameCard({ frame, onTryOn, onDelete }) {
             })}
           </div>
 
-          {/* Mobile quick Try-On text button (since touch devices don't hover) */}
-          <button
-            type="button"
-            onClick={() => onTryOn?.(frame, selectedColorIdx)}
-            className="sm:hidden text-[12px] font-semibold text-[#244F78]"
-          >
-            Try-On 3D
-          </button>
         </div>
 
         {/* Price & Direct 3D Try-On CTA */}

@@ -458,6 +458,12 @@ export default function GlassesModel3D({
   liveOffsetY = 0,
   liveOffsetZ = 0,
 }) {
+  const frameKey = [frame?.sku, frame?.id, frame?.slug]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+  const forceBlackFrame = /opt-avt-007|aero-double-bridge|opt-rml-008|pure-air-rimless|opt-rnd-003|halo-wire-47|opt-rec-002|lumina-sculpt-02/.test(frameKey);
+  const resolvedFrameColor = forceBlackFrame ? "#111214" : frameColorOverride;
   const baseTempleRatio = normalizeTempleRatio(frame?.templeLength ?? 1.0);
   const effectiveTemple = baseTempleRatio * templeMultiplier;
   const modelSrc = frame?.model3dUrl || frame?.modelUrl;
@@ -465,7 +471,7 @@ export default function GlassesModel3D({
   const fallback = (
     <ProceduralGlasses3D
       shapeStyle={frame?.shapeStyle}
-      frameColor={color?.hex || "#1D1D1F"}
+      frameColor={resolvedFrameColor || color?.hex || "#1D1D1F"}
       lensTint={lensTint}
       templeLength={effectiveTemple}
     />
@@ -492,7 +498,7 @@ export default function GlassesModel3D({
           rotation={[pitchOffset, 0, 0]}
           scale={[1, 1, effectiveTemple]}
         >
-      <GLTFGlassesMesh key={modelSrc} modelUrl={modelSrc} frameColorOverride={frameColorOverride} />
+      <GLTFGlassesMesh key={modelSrc} modelUrl={modelSrc} frameColorOverride={resolvedFrameColor} />
         </group>
       </Suspense>
     </ModelErrorBoundary>
